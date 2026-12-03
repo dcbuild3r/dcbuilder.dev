@@ -24,22 +24,21 @@ describe("portfolio status ordering", () => {
   test("relevance shows the featured order before other featured investments", () => {
     const titles = [
       "Lighter", "Prime Intellect", "Lucis", "Monad", "Exo", "Morpho", "Friend",
-      "Octet", "v12.sh", "Accountable", "Runner", "Phylax", "OWN",
+      "Octet", "v12.sh", "Accountable", "Runner", "Bagel", "Praxis", "Phylax", "OWN",
     ];
     const featured = titles.map((title, index) =>
       investment(title, "active", { featured: true, tier: index < 6 ? 1 : 2 })
     );
     const mega = investment("Mega", "active", { featured: true, tier: 1 });
-    const praxis = investment("Praxis", "active", { featured: true, tier: 2 });
     const sealgate = investment("Sealgate", "active", { tier: 2 });
-    const investments = [praxis, mega, sealgate, ...featured.reverse()];
+    const investments = [mega, sealgate, ...featured.reverse()];
 
     expect(sortPortfolioInvestments(investments, "relevance", "all").map(i => i.title)).toEqual([
-      ...titles, "Mega", "Praxis", "Sealgate",
+      ...titles, "Mega", "Sealgate",
     ]);
     expect(sortPortfolioInvestments(
       investments.filter(i => i.featured), "relevance", "featured"
-    ).map(i => i.title)).toEqual([...titles, "Mega", "Praxis"]);
+    ).map(i => i.title)).toEqual([...titles, "Mega"]);
   });
 
   test("relevance applies the requested positions in non-featured investments", () => {

@@ -13,13 +13,14 @@ const featuredOrder = [
   "v12.sh",
   "Accountable",
   "Runner",
+  "Bagel",
+  "Praxis",
   "Phylax",
   "OWN",
 ];
-const featuredRanks = new Map([
-  ...featuredOrder.map((title, index) => [title, index - featuredOrder.length] as const),
-  ["Praxis", 1],
-]);
+const featuredRanks = new Map(
+  featuredOrder.map((title, index) => [title, index - featuredOrder.length] as const)
+);
 const nonFeaturedRanks = new Map([
   ["Ritual", -2],
   ["Sorella", -1],
