@@ -110,3 +110,19 @@ describe("portfolio status labels", () => {
     expect(markup).not.toContain("Exited</span>");
   });
 });
+
+describe("portfolio logo banners", () => {
+  for (const [title, status, color] of [
+    ["Bagel", "active", "#AE3E06"],
+    ["Modulus Labs", "exited", "#000000"],
+  ] as const) {
+    test(`${title} uses its logo background without a white frame`, () => {
+      const markup = renderToStaticMarkup(createElement(InvestmentCard, {
+        investment: investment(title, status, { logo: "/logo.png" }),
+      }));
+
+      expect(markup).toContain(`style="background:${color}"`);
+      expect(markup).not.toContain("bg-white");
+    });
+  }
+});
