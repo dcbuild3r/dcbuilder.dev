@@ -42,7 +42,7 @@ describe("portfolio status ordering", () => {
   });
 
   test("relevance applies the requested positions in non-featured investments", () => {
-    const positions = ["Agora", "Berachain", "Inco", "Pragma", "Rhinestone", "Ritual", "Sorella"];
+    const positions = ["Agora", "Berachain", "Clique", "Inco", "Mizu", "Pragma", "Rhinestone", "Ritual", "Sorella"];
     const sorted = sortPortfolioInvestments(
       [...portfolio, ...positions.map(title => investment(title, "active"))],
       "relevance",
@@ -50,7 +50,9 @@ describe("portfolio status ordering", () => {
     );
     const titles = sorted.map(i => i.title);
 
-    expect(titles.slice(0, 3)).toEqual(["Active featured", "Ritual", "Sorella"]);
+    expect(titles.slice(0, 2)).toEqual(["Active featured", "Ritual"]);
+    const cliqueIndex = titles.indexOf("Clique");
+    expect(titles.slice(cliqueIndex, cliqueIndex + 3)).toEqual(["Clique", "Sorella", "Mizu"]);
     expect(titles.indexOf("Agora")).toBe(titles.indexOf("Rhinestone") + 1);
     expect(titles.indexOf("Pragma")).toBe(titles.indexOf("Inco") - 1);
     expect(titles.indexOf("Berachain")).toBe(titles.indexOf("Mode") - 1);
