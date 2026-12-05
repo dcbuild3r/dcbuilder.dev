@@ -1,10 +1,12 @@
 import type { Candidate } from "@/data/candidates";
 import type { Job } from "@/data/jobs";
+import rssImageReplacements from "@/data/rss-image-replacements.json";
 import type { AggregatedNewsItem } from "@/lib/news";
 import { getNormalizedLogoSrc } from "@/lib/news-images";
 import { RSS_FEEDS, SITE_URL, type RssFeed } from "@/lib/site";
 
 const ITEMS_PER_SECTION = 25;
+const imageReplacements: Readonly<Record<string, string>> = rssImageReplacements;
 
 interface FeedItem {
   id: string;
@@ -59,7 +61,10 @@ function imageUrl(...sources: Array<string | null | undefined>) {
     const href = getNormalizedLogoSrc(source);
     if (!/^(https?:\/\/|\/)/i.test(href)) continue;
     const url = webUrl(href);
-    if (url) return url;
+    if (url) {
+      const replacement = imageReplacements[url];
+      return replacement ? SITE_URL + replacement : url;
+    }
   }
 }
 
@@ -98,8 +103,11 @@ export function renderRssFeed(feed: RssFeed, news: AggregatedNewsItem[], jobs: J
       image: imageUrl(candidate.profileImage),
     }));
 
-  const items = [newsItems, jobItems, candidateItems]
-    .flatMap((section) => section.sort(latestFirst).slice(0, ITEMS_PER_SECTION))
+  const selectedItems = feed === "news"
+    ? newsItems
+    : [newsItems, jobItems, candidateItems]
+        .flatMap((section) => section.sort(latestFirst).slice(0, ITEMS_PER_SECTION));
+  const items = selectedItems
     .sort(latestFirst)
     .map((item) => {
       const image = item.image ? escapeXml(item.image) : undefined;

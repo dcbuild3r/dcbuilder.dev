@@ -1,5 +1,6 @@
 import { beforeEach, expect, mock, test } from "bun:test";
 import { load } from "cheerio";
+import rssImageReplacements from "@/data/rss-image-replacements.json";
 import type { Candidate } from "@/data/candidates";
 import type { Job } from "@/data/jobs";
 import type { AggregatedNewsItem } from "@/lib/news";
@@ -119,6 +120,18 @@ test("uses a safe public image fallback and skips entries with no usable image",
   expect(body).not.toContain("secret:token");
 });
 
+test("publishes the audited replacement for a known thumbnail", async () => {
+  const [original, replacement] = Object.entries(rssImageReplacements)
+    .find(([url]) => url.endsWith("/news/avatars/twitter/openai.jpg"))!;
+  getPublicAllNews.mockResolvedValueOnce([{ ...news, image: original }]);
+  const body = await (await getNewsRss()).text();
+  const $ = load(body, { xml: true });
+
+  expect($("item > media\\:thumbnail").attr("url")).toBe(SITE_URL + replacement);
+  expect($("item > media\\:content").attr("url")).toBe(SITE_URL + replacement);
+  expect(body).not.toContain(original);
+});
+
 test.each([
   ["news", getNewsRss, getPublicAllNews, "news-blog"],
   ["jobs", getJobsRss, getPublicJobsFromDB, "job"],
@@ -161,6 +174,22 @@ test("caps prolific sections and preserves entries from the other sections", asy
   expect(categories.filter((category) => category === "News")).toHaveLength(1);
   expect(categories.filter((category) => category === "Candidates")).toHaveLength(1);
   expect($("item > link").first().text()).toBe(`${SITE_URL}/jobs?job=job-29`);
+});
+
+test("publishes the full News archive without changing the combined feed limit", async () => {
+  const archive = Array.from({ length: 1_162 }, (_, index) => ({
+    ...news,
+    id: `archived-news-${index}`,
+    postedAt: new Date(Date.UTC(2026, 11, 5, 0, index)).toISOString(),
+  }));
+  getPublicAllNews.mockResolvedValueOnce(archive).mockResolvedValueOnce(archive);
+  const section = load(await (await getNewsRss()).text(), { xml: true });
+  const combined = load(await (await GET()).text(), { xml: true });
+
+  expect(section("item")).toHaveLength(1_162);
+  expect(section("item > guid").first().text()).toEndWith("archived-news-1161");
+  expect(section("item > guid").last().text()).toEndWith("archived-news-0");
+  expect(combined("item > category").filter((_, node) => combined(node).text() === "News")).toHaveLength(25);
 });
 
 test("returns a retryable uncached error when a source fails", async () => {
