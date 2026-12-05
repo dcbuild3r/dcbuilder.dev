@@ -1,7 +1,8 @@
 import type { Candidate } from "@/data/candidates";
 import type { Job } from "@/data/jobs";
 import type { AggregatedNewsItem } from "@/lib/news";
-import { RSS_PATH, RSS_TITLE, SITE_URL } from "@/lib/site";
+import { getNormalizedLogoSrc } from "@/lib/news-images";
+import { RSS_FEEDS, SITE_URL, type RssFeed } from "@/lib/site";
 
 const ITEMS_PER_SECTION = 25;
 
@@ -12,6 +13,7 @@ interface FeedItem {
   url: string;
   date: number | undefined;
   description?: string;
+  image?: string;
 }
 
 const entities: Record<string, string> = {
@@ -39,19 +41,31 @@ function latestFirst(a: FeedItem, b: FeedItem) {
   return (b.date ?? -Infinity) - (a.date ?? -Infinity) || a.id.localeCompare(b.id);
 }
 
-function newsLink(href: string) {
+function webUrl(href: string) {
   if (!href.trim()) return null;
   try {
     const url = new URL(href, SITE_URL);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+    return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password
+      ? url.href
+      : null;
   } catch {
     return null;
   }
 }
 
-export function renderRssFeed(news: AggregatedNewsItem[], jobs: Job[], candidates: Candidate[]) {
+function imageUrl(...sources: Array<string | null | undefined>) {
+  for (const source of sources) {
+    if (!source) continue;
+    const href = getNormalizedLogoSrc(source);
+    if (!/^(https?:\/\/|\/)/i.test(href)) continue;
+    const url = webUrl(href);
+    if (url) return url;
+  }
+}
+
+export function renderRssFeed(feed: RssFeed, news: AggregatedNewsItem[], jobs: Job[], candidates: Candidate[]) {
   const newsItems = news.flatMap<FeedItem>((item) => {
-    const url = newsLink(item.url);
+    const url = webUrl(item.url);
     if (!url) return [];
     return [{
       id: `news-${item.type}-${item.id}`,
@@ -60,6 +74,7 @@ export function renderRssFeed(news: AggregatedNewsItem[], jobs: Job[], candidate
       url,
       date: timestamp(item.postedAt) ?? timestamp(item.date),
       description: item.description,
+      image: imageUrl(item.image, item.sourceImage, item.companyLogo, item.portfolioCompany?.logo),
     }];
   });
   const jobItems = jobs.map<FeedItem>((job) => ({
@@ -69,6 +84,7 @@ export function renderRssFeed(news: AggregatedNewsItem[], jobs: Job[], candidate
     url: `${SITE_URL}/jobs?job=${encodeURIComponent(job.id)}`,
     date: timestamp(job.createdAt),
     description: job.location || (job.remote ? "Remote" : undefined),
+    image: imageUrl(job.company.logo),
   }));
   const candidateItems = candidates
     .filter((candidate) => candidate.visibility === "public" && candidate.availability !== "not-looking")
@@ -79,26 +95,33 @@ export function renderRssFeed(news: AggregatedNewsItem[], jobs: Job[], candidate
       url: `${SITE_URL}/candidates?candidate=${encodeURIComponent(candidate.id)}`,
       date: timestamp(candidate.createdAt),
       description: candidate.location,
+      image: imageUrl(candidate.profileImage),
     }));
 
   const items = [newsItems, jobItems, candidateItems]
     .flatMap((section) => section.sort(latestFirst).slice(0, ITEMS_PER_SECTION))
     .sort(latestFirst)
-    .map((item) => `    <item>
+    .map((item) => {
+      const image = item.image ? escapeXml(item.image) : undefined;
+      return `    <item>
       <title>${escapeXml(item.title)}</title>
       <link>${escapeXml(item.url)}</link>
       <guid isPermaLink="false">${escapeXml(`${SITE_URL}/#rss-${encodeURIComponent(item.id)}`)}</guid>
       <category>${item.category}</category>${item.date !== undefined ? `\n      <pubDate>${new Date(item.date).toUTCString()}</pubDate>` : ""}${item.description ? `\n      <description>${escapeXml(escapeXml(item.description))}</description>` : ""}
-    </item>`);
+${image ? `      <media:content url="${image}" medium="image" />
+      <media:thumbnail url="${image}" />
+` : ""}    </item>`;
+    });
 
+  const channel = RSS_FEEDS[feed];
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
-    <title>${RSS_TITLE}</title>
-    <link>${escapeXml(SITE_URL)}</link>
-    <description>News, job openings, and public candidate profiles from dcbuilder.dev.</description>
+    <title>${escapeXml(channel.title)}</title>
+    <link>${escapeXml(SITE_URL + channel.page)}</link>
+    <description>${escapeXml(channel.description)}</description>
     <language>en</language>
-    <atom:link href="${escapeXml(SITE_URL + RSS_PATH)}" rel="self" type="application/rss+xml" />
+    <atom:link href="${escapeXml(SITE_URL + channel.path)}" rel="self" type="application/rss+xml" />
 ${items.join("\n")}
   </channel>
 </rss>

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { unstable_getResponseFromNextConfig } from "next/experimental/testing/server";
 import nextConfig from "../next.config";
 
 describe("next image config", () => {
@@ -74,13 +75,22 @@ describe("production response hardening", () => {
   });
 
   test("does not cache transient jobs page failures as valid empty boards", async () => {
-    const rules = await nextConfig.headers?.();
-    const jobsRule = rules?.find((rule) => rule.source === "/jobs/:path*");
-    const headers = new Map(
-      jobsRule?.headers.map((header) => [header.key, header.value]),
-    );
+    const { headers } = await unstable_getResponseFromNextConfig({
+      url: "https://dcbuilder.dev/jobs/example",
+      nextConfig,
+    });
 
     expect(headers.get("Cache-Control")).toBe("private, no-store");
     expect(headers.get("Vercel-CDN-Cache-Control")).toBe("no-store");
+  });
+
+  test.each(["news", "jobs", "candidates"])("leaves %s RSS caching to the route handler", async (section) => {
+    const { headers } = await unstable_getResponseFromNextConfig({
+      url: `https://dcbuilder.dev/${section}/rss.xml`,
+      nextConfig,
+    });
+    expect(headers.get("Cache-Control")).toBeNull();
+    expect(headers.get("Vercel-CDN-Cache-Control")).toBeNull();
+    expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
   });
 });

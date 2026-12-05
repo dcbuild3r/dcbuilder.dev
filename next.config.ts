@@ -34,13 +34,15 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       { source: '/', headers: uncachedPageHeaders },
-      { source: '/news/:path*', headers: publicPageHeaders },
+      // RSS handlers set their own cache policy for success and failure responses.
+      { source: '/news/:path((?!rss\\.xml/?$).*)', headers: publicPageHeaders },
       { source: '/news', headers: uncachedPageHeaders },
       { source: '/jobs', headers: uncachedPageHeaders },
-      { source: '/jobs/:path*', headers: uncachedPageHeaders },
+      { source: '/jobs/:path((?!rss\\.xml/?$).*)', headers: uncachedPageHeaders },
       { source: '/portfolio', headers: uncachedPageHeaders },
       { source: '/portfolio/:path*', headers: uncachedPageHeaders },
-      { source: '/candidates/:path*', headers: publicPageHeaders },
+      { source: '/candidates', headers: publicPageHeaders },
+      { source: '/candidates/:path((?!rss\\.xml/?$).*)', headers: publicPageHeaders },
       { source: '/blog', headers: uncachedPageHeaders },
       { source: '/blog/:path*', headers: uncachedPageHeaders },
       { source: '/about/:path*', headers: publicPageHeaders },

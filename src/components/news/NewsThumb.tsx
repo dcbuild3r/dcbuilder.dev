@@ -3,21 +3,16 @@
 import Image from "next/image";
 import type { AggregatedNewsItem } from "@/lib/news";
 import { DCBUILDER_X_HANDLE } from "@/lib/news-filtering";
+import { getNormalizedLogoSrc } from "@/lib/news-images";
 import { DocumentIcon, LinkIcon, XIcon } from "@/components/ui/icons";
 
 const THUMB_SIZE = 68;
 const THUMB_REQUEST_SIZE = "136px";
 const THUMB_QUALITY = 90;
 const BLOG_IMAGE_CACHE_VERSION = "20260206";
-const MONAD_TWITTER_LOGO_URL = "https://pbs.twimg.com/profile_images/1945153889881243648/CehOdEnT_400x400.jpg";
-const MONAD_LOGO_SRC = "/logos/monad.png";
 const GOOGLE_RESEARCH_LOGO_SRC = "/logos/google-research.jpg";
 const CUSTOM_X_LOGO_HANDLES = new Set(["googleresearch"]);
 const DCBUILDER_AVATAR_SRC = "/logos/dcbuilder.jpg";
-
-export function getNormalizedLogoSrc(src: string): string {
-	return src.trim() === MONAD_TWITTER_LOGO_URL ? MONAD_LOGO_SRC : src.trim();
-}
 
 function hasCustomXLogo(handle?: string | null): boolean {
 	const normalizedHandle = handle?.trim().toLowerCase();

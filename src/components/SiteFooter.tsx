@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { GitHubIcon, SignalIcon, XIcon } from "./ui/icons";
-import { MCP_URL, RSS_PATH } from "@/lib/site";
+import { MCP_URL, RSS_FEEDS } from "@/lib/site";
 
 const RAINBOW =
 	"linear-gradient(90deg, #3b82f6 0 20%, #8b5cf6 20% 40%, #ec4899 40% 60%, #f97316 60% 80%, #f59e0b 80% 100%)";
@@ -63,13 +63,18 @@ export function SiteFooter() {
 						<Link href="/newsletters" className={linkClass}>
 							Newsletter archive
 						</Link>
-						<a href={RSS_PATH} className={linkClass}>
-							RSS feed
-						</a>
 						<a href="https://www.convergencelabs.xyz/" target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-2`}>
 							<Image src="/convergence-labs.svg" alt="" width={24} height={24} unoptimized className="size-6 shrink-0" />
 							Convergence Labs ↗
 						</a>
+					</div>
+					<div className="flex flex-col">
+						<span className={headingClass}>RSS feeds</span>
+						{Object.values(RSS_FEEDS).map((feed) => (
+							<a key={feed.path} href={feed.path} className={linkClass} aria-label={`${feed.label} RSS feed`}>
+								{feed.label}
+							</a>
+						))}
 					</div>
 				</nav>
 			</div>
