@@ -130,21 +130,46 @@ body {
   font-size: clamp(16px, min(1.111vw, 1.778dvh), 32px);
 }
 
-.home-kaneki {
-  /* Visible bounds of the transparent 1254px square artwork. */
-  aspect-ratio: 1186 / 1072;
+html:has(.kaneki-reveal[open]) {
+  overflow: hidden;
 }
 
-.home-kaneki-image {
-  top: -0.65%;
-  width: 105.73%;
-  max-width: none;
-  height: 116.98%;
+.kaneki-reveal {
+  width: min(calc(100vw - 2rem), 82dvh, 48rem);
+  aspect-ratio: 1;
 }
 
-@media (width >= 80rem) {
-  .home-kaneki {
-    aspect-ratio: auto;
+.kaneki-reveal::backdrop {
+  background: radial-gradient(ellipse at center, rgb(92 13 24 / 0.9), rgb(12 7 9 / 0.94) 75%);
+}
+
+.kaneki-reveal-image[data-ready="false"] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kaneki-reveal::backdrop {
+    animation: kaneki-backdrop-in 360ms ease-out both;
+  }
+
+  .kaneki-reveal-image[data-ready="true"] {
+    animation: kaneki-appear 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes kaneki-backdrop-in {
+    from { opacity: 0; }
+  }
+
+  @keyframes kaneki-appear {
+    from {
+      opacity: 0;
+      transform: translateY(2rem) scale(0.92);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 

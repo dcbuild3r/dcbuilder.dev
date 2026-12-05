@@ -273,15 +273,10 @@ async function build(spec: OgSpec) {
 	const avatar = await pngDataUri("avatar.png");
 	switch (spec.kind) {
 		case "site": {
-			const kaneki = await pngDataUri("kaneki.png");
 			return (
 				<Card style={{ flexDirection: "row", gap: 48 }}>
 					<div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-						<div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img src={avatar} alt="" width={72} height={72} style={{ borderRadius: "50%", objectFit: "cover" }} />
-							<div style={{ display: "flex", fontFamily: MONO, fontSize: 32, fontWeight: 500, color: EYEBROW }}>dcbuilder.dev</div>
-						</div>
+						<div style={{ display: "flex", fontFamily: MONO, fontSize: 32, fontWeight: 500, color: EYEBROW }}>dcbuilder.dev</div>
 						<div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
 							<div style={{ display: "flex", fontSize: 86, fontWeight: 600, lineHeight: 0.95, letterSpacing: "-0.055em" }}>
 								dcbuilder.eth
@@ -310,7 +305,7 @@ async function build(spec: OgSpec) {
 						}}
 					>
 						{/* eslint-disable-next-line @next/next/no-img-element */}
-						<img src={kaneki} alt="" width={392} height={392} style={{ objectFit: "contain" }} />
+						<img src={avatar} alt="" width={392} height={392} style={{ borderRadius: 196, objectFit: "cover" }} />
 					</div>
 				</Card>
 			);

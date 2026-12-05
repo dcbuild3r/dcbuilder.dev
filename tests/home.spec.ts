@@ -1,13 +1,58 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Homepage", () => {
-  test("should render hero section with image", async ({ page }) => {
+  test("reveals Kaneki on the eleventh click and resets when dismissed", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/dcbuilder.eth/);
-    const heroImage = page.locator('img[alt="dcbuilder.eth"]');
-    await expect(heroImage).toBeVisible();
+    const name = page.getByRole("button", { name: "dcbuilder.eth", exact: true });
+    const dialog = page.getByRole("dialog", { name: "Kaneki Easter egg" });
+    const artwork = page.getByAltText("Ken Kaneki");
+    await expect(artwork).toHaveCount(0);
     await expect(page.locator(".home-gpu-field")).toBeAttached();
     await expect(page.locator("canvas.home-gpu-canvas")).toBeAttached();
+
+    await name.focus();
+    for (let click = 0; click < 10; click += 1) {
+      await name.click();
+      await expect(artwork).toHaveCount(0);
+    }
+
+    await name.click();
+    await expect(dialog).toBeVisible();
+    await expect(page.locator("html")).toHaveCSS("overflow-y", "hidden");
+    await expect(artwork).toHaveAttribute("data-ready", "true");
+    await expect(artwork).toHaveCSS("animation-name", "kaneki-appear");
+    await expect(dialog.getByRole("button", { name: "Close Kaneki Easter egg" })).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(page.locator("html")).not.toHaveCSS("overflow-y", "hidden");
+    await expect(artwork).toHaveCount(0);
+    await expect(name).toBeFocused();
+    await name.press("Enter");
+    await expect(dialog).toBeHidden();
+  });
+
+  test.describe("mobile with reduced motion", () => {
+    test.use({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+
+    test("reveals Kaneki on tap without motion", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+      const name = page.getByRole("button", { name: "dcbuilder.eth", exact: true });
+      const dialog = page.getByRole("dialog", { name: "Kaneki Easter egg" });
+
+      for (let tap = 0; tap < 11; tap += 1) {
+        await name.tap();
+      }
+
+      const artwork = dialog.getByRole("img", { name: "Ken Kaneki" });
+      await expect(artwork).toHaveAttribute("data-ready", "true");
+      await expect(artwork).toHaveCSS("animation-name", "none");
+      await expect(artwork).toBeInViewport({ ratio: 1 });
+      await dialog.getByRole("button", { name: "Close Kaneki Easter egg" }).tap();
+      await expect(dialog).toBeHidden();
+    });
   });
 
   test("publishes installable app metadata and an iOS touch icon", async ({ page }) => {

@@ -3,7 +3,7 @@ import { db, affiliations, investments } from "@/db";
 import { getPublicAllNews, isCompanyTimelineNewsItem } from "@/lib/news";
 import { getPublicAllPosts, getPublicPostBySlug } from "@/lib/blog";
 import { getPublicCandidatesFromDB, getPublicJobsFromDB } from "@/lib/data";
-import { HERO, SECTIONS } from "@/data/home";
+import { SECTIONS } from "@/data/home";
 import { ABOUT_BIO } from "@/data/about";
 import { getPortfolioJobCount } from "@/lib/portfolio-jobs";
 import { PUBLIC_MCP_COLLECTIONS, filterPublicMcpRecords, parsePublicMcpFilters, type PublicMcpCollection, type PublicMcpRecord } from "@/lib/public-mcp";
@@ -64,7 +64,7 @@ async function list(collection: PublicMcpCollection): Promise<PublicMcpRecord[]>
 
 async function page(name: string) {
   if (name === "home") return {
-    id: "home", title: "dcbuilder.eth", url: origin, image: absolute(HERO.image),
+    id: "home", title: "dcbuilder.eth", url: origin, image: absolute("/avatar.png"),
     sections: SECTIONS,
   };
   if (name === "about") return {
