@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/site";
+import { RSS_PATH, RSS_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/site";
 
 const SOCIAL_IMAGE_PATHS = new Set(["/", "/about", "/blog", "/candidates", "/jobs", "/news", "/portfolio"]);
 
@@ -27,7 +27,10 @@ export function pageMetadata({
 	return {
 		title,
 		description,
-		alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      types: { "application/rss+xml": [{ url: SITE_URL + RSS_PATH, title: RSS_TITLE }] },
+    },
 		openGraph: {
 			title,
 			description,
