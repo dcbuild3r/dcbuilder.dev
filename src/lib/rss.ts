@@ -103,10 +103,13 @@ export function renderRssFeed(feed: RssFeed, news: AggregatedNewsItem[], jobs: J
       image: imageUrl(candidate.profileImage),
     }));
 
-  const selectedItems = feed === "news"
-    ? newsItems
-    : [newsItems, jobItems, candidateItems]
-        .flatMap((section) => section.sort(latestFirst).slice(0, ITEMS_PER_SECTION));
+  const sections = { news: newsItems, jobs: jobItems, candidates: candidateItems };
+  const selectedItems = feed === "all"
+    ? Object.values(sections).flatMap((section) => section.sort(latestFirst).slice(0, ITEMS_PER_SECTION))
+    : sections[feed];
+  if (feed === "candidates") {
+    selectedItems.sort(latestFirst).splice(ITEMS_PER_SECTION);
+  }
   const items = selectedItems
     .sort(latestFirst)
     .map((item) => {
