@@ -11,6 +11,7 @@ To connect Codex, run `codex mcp add dcbuilder_public --url https://mcp.dcbuilde
 - [Home](https://dcbuilder.dev/): Research, engineering and angel investing interests.
 - [About](https://dcbuilder.dev/about): Biography, roles and affiliations.
 - [Blog](https://dcbuilder.dev/blog): Published articles. Append `/markdown` to an article URL for its plain Markdown version.
+- [Projects](https://dcbuilder.dev/projects): Open-source identity and cryptography work for World, and Convergence Labs agentic tooling.
 - [Portfolio](https://dcbuilder.dev/portfolio): Public angel investments, categories and hiring status.
 - [News](https://dcbuilder.dev/news): Curated links, articles, announcements and portfolio updates.
 - [Jobs](https://dcbuilder.dev/jobs): Public job listings and application links.
