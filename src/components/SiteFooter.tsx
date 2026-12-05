@@ -13,7 +13,7 @@ const socialClass =
 
 const columns = [
 	{ title: "Site", links: [["/about", "About"], ["/blog", "Blog"], ["/news", "News"]] },
-	{ title: "Network", links: [["/portfolio", "Portfolio"], ["/jobs", "Jobs"], ["/candidates", "Candidates"]] },
+	{ title: "Network", links: [["/projects", "Projects"], ["/portfolio", "Portfolio"], ["/jobs", "Jobs"], ["/candidates", "Candidates"]] },
 ] as const;
 
 const socials = [

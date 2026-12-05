@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/site";
 
-const SOCIAL_IMAGE_PATHS = new Set(["/", "/about", "/blog", "/candidates", "/jobs", "/news", "/portfolio"]);
+const SOCIAL_IMAGE_PATHS = new Set(["/", "/about", "/blog", "/candidates", "/jobs", "/news", "/portfolio", "/projects"]);
 
 interface PageMetadataInput {
 	title: string;
