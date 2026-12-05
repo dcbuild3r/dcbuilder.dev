@@ -165,7 +165,7 @@ const WORLD_REPOS: Repo[] = [
 		title: "ptau-deserializer",
 		tags: ["Go", "gnark", "Groth16"],
 		url: "https://github.com/dcbuild3r/ptau-deserializer",
-		description: "Reads .ptau powers-of-tau files into gnark, so a Groth16 BN254 setup can reuse an existing ceremony.",
+		description: "Converts .ptau Powers of Tau files into gnark trusted setup objects, so Groth16 BN254 ceremonies done for snarkjs can be reused in gnark.",
 	},
 ];
 
