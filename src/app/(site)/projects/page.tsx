@@ -317,7 +317,7 @@ export default function Projects() {
 						</>
 					}
 					title="Developing agentic tooling"
-					lede="Local-first software where your data stays on your machine and agents get scoped, revocable access."
+					lede="Sovereign agentic software where you control your data with robust access control and privacy."
 				/>
 				<div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">
 					<ProductCard
