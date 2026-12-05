@@ -140,6 +140,33 @@ body {
   visibility: hidden;
 }
 
+.kaneki-close-icon {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kaneki-artwork-area {
+    pointer-events: auto;
+  }
+
+  .kaneki-close {
+    visibility: hidden;
+  }
+
+  .kaneki-artwork-area:hover .kaneki-close {
+    visibility: visible;
+    transition: visibility 0s 2s;
+  }
+
+  .kaneki-close-label {
+    display: none;
+  }
+
+  .kaneki-close-icon {
+    display: block;
+  }
+}
+
 @media (width >= 64rem) {
   .home-hero-layout {
     --hero-gap: 2em;

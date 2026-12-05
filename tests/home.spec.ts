@@ -39,6 +39,38 @@ test.describe("Homepage", () => {
     await expect(name).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("shows the close icon only after a continuous two-second hover", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const name = page.getByRole("button", { name: "dcbuilder.eth", exact: true });
+    const artwork = page.getByAltText("Ken Kaneki");
+    const close = page.getByRole("button", { name: "Close Kaneki Easter egg", includeHidden: true });
+    for (let click = 0; click < 11; click += 1) {
+      await name.click();
+    }
+
+    await expect(artwork).toBeVisible();
+    await expect(close).toBeHidden();
+    await artwork.hover();
+    await page.waitForTimeout(1100);
+    await expect(close).toBeHidden();
+
+    await page.mouse.move(0, 0);
+    await artwork.hover();
+    await page.waitForTimeout(1100);
+    await expect(close).toBeHidden();
+    await expect(close).toBeVisible();
+
+    await page.mouse.move(0, 0);
+    await expect(close).toBeHidden();
+    await artwork.hover();
+    await expect(close).toBeVisible();
+    await close.click();
+    await expect(artwork).toHaveCount(0);
+    await expect(name).toBeFocused();
+  });
+
   test.describe("mobile with reduced motion", () => {
     test.use({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
 
@@ -55,7 +87,10 @@ test.describe("Homepage", () => {
       await expect(name).toHaveAttribute("aria-expanded", "true");
       await expect(page.locator(".kaneki-artwork-motion")).toHaveCSS("animation-name", "none");
       await expect(artwork).toBeInViewport({ ratio: 1 });
-      await page.getByRole("button", { name: "Close Kaneki Easter egg" }).tap();
+      const close = page.getByRole("button", { name: "Close Kaneki Easter egg" });
+      await expect(close).toHaveText("Hide Kaneki");
+      await expect(close.locator("svg")).toBeHidden();
+      await close.tap();
       await expect(artwork).toHaveCount(0);
       await expect(name).toBeInViewport();
     });

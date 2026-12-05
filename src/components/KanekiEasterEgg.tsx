@@ -13,7 +13,12 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
   const [revealed, setRevealed] = useState(false);
   const [imageReady, setImageReady] = useState(false);
 
-  function revealOnEleventhClick() {
+  function activateTitle() {
+    if (imageReady) {
+      reset();
+      return;
+    }
+
     clicks.current += 1;
     if (clicks.current === REVEAL_CLICK_COUNT) setRevealed(true);
   }
@@ -52,7 +57,7 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
             aria-controls={artworkId}
             aria-expanded={imageReady}
             className="cursor-pointer select-none rounded-sm text-left [touch-action:manipulation]"
-            onClick={revealOnEleventhClick}
+            onClick={activateTitle}
           >
             dcbuilder.eth
           </button>
@@ -62,7 +67,7 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
       <div id={artworkId} ref={artwork} className="kaneki-artwork" hidden={!revealed}>
         {revealed && (
           <div className="kaneki-artwork-motion" data-ready={imageReady}>
-            <div className="relative mx-auto max-w-[36rem] lg:max-w-[min(36em,72dvh)]">
+            <div className="kaneki-artwork-area relative mx-auto max-w-[36rem] lg:max-w-[min(36em,72dvh)]">
               <Image
                 src="/kaneki-hero.png"
                 alt="Ken Kaneki"
@@ -79,10 +84,11 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   aria-label="Close Kaneki Easter egg"
-                  className="pointer-events-auto absolute top-0 right-0 grid size-11 cursor-pointer place-items-center rounded-full bg-neutral-950/85 text-white ring-1 ring-white/30 hover:bg-neutral-800"
+                  className="kaneki-close pointer-events-auto absolute top-0 right-0 grid min-h-11 cursor-pointer place-items-center rounded-full bg-neutral-950/85 px-3 text-white ring-1 ring-white/30 hover:bg-neutral-800"
                   onClick={reset}
                 >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <span className="kaneki-close-label text-sm font-medium">Hide Kaneki</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="kaneki-close-icon size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <path d="m6 6 12 12M18 6 6 18" />
                   </svg>
                 </button>
