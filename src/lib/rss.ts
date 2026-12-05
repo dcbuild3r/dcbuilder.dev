@@ -6,6 +6,8 @@ import { getNormalizedLogoSrc } from "@/lib/news-images";
 import { RSS_FEEDS, SITE_URL, type RssFeed } from "@/lib/site";
 
 const ITEMS_PER_SECTION = 25;
+const FEED_ICON_PATH = "/rss-images/dcbuilder-feed-v1.png";
+const FEED_ICON_SIZE = 144;
 const imageReplacements: Readonly<Record<string, string>> = rssImageReplacements;
 
 interface FeedItem {
@@ -125,13 +127,22 @@ ${image ? `      <media:content url="${image}" medium="image" />
     });
 
   const channel = RSS_FEEDS[feed];
+  const channelTitle = escapeXml(channel.title);
+  const channelLink = escapeXml(SITE_URL + channel.page);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
-    <title>${escapeXml(channel.title)}</title>
-    <link>${escapeXml(SITE_URL + channel.page)}</link>
+    <title>${channelTitle}</title>
+    <link>${channelLink}</link>
     <description>${escapeXml(channel.description)}</description>
     <language>en</language>
+    <image>
+      <url>${escapeXml(SITE_URL + FEED_ICON_PATH)}</url>
+      <title>${channelTitle}</title>
+      <link>${channelLink}</link>
+      <width>${FEED_ICON_SIZE}</width>
+      <height>${FEED_ICON_SIZE}</height>
+    </image>
     <atom:link href="${escapeXml(SITE_URL + channel.path)}" rel="self" type="application/rss+xml" />
 ${items.join("\n")}
   </channel>
