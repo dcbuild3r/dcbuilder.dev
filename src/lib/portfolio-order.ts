@@ -22,8 +22,7 @@ const featuredRanks = new Map(
   featuredOrder.map((title, index) => [title, index - featuredOrder.length] as const)
 );
 const nonFeaturedRanks = new Map([
-  ["Ritual", -2],
-  ["Sorella", -1],
+  ["Ritual", -1],
   ["Berachain", 1],
 ]);
 
@@ -121,6 +120,10 @@ export function sortPortfolioInvestments(
   const relevanceNonFeatured = shuffledNonFeatured.sort(compareRank(nonFeaturedRanks));
   placeBeside(relevanceNonFeatured, "Agora", "Rhinestone", "after");
   placeBeside(relevanceNonFeatured, "Pragma", "Inco", "before");
+  // Use Mizu as the anchor when the current filter hides Clique.
+  placeBeside(relevanceNonFeatured, "Sorella", "Mizu", "before");
+  placeBeside(relevanceNonFeatured, "Sorella", "Clique", "after");
+  placeBeside(relevanceNonFeatured, "Mizu", "Sorella", "after");
   const relevanceExited = shuffledExited.sort(
     (a, b) => Number(b.title === "Mode") - Number(a.title === "Mode")
   );
