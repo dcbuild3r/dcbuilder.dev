@@ -8,14 +8,17 @@ const REVEAL_CLICK_COUNT = 11;
 export function KanekiEasterEgg({ children }: { children: ReactNode }) {
   const artworkId = useId();
   const clicks = useRef(0);
+  const closing = useRef(false);
   const title = useRef<HTMLButtonElement>(null);
   const artwork = useRef<HTMLDivElement>(null);
+  const artworkMotion = useRef<HTMLDivElement>(null);
+  const intro = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
   const [imageReady, setImageReady] = useState(false);
 
   function activateTitle() {
     if (imageReady) {
-      reset();
+      void closeArtwork();
       return;
     }
 
@@ -33,9 +36,30 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
 
   function reset() {
     clicks.current = 0;
+    closing.current = false;
     setRevealed(false);
     setImageReady(false);
-    title.current?.focus();
+    const activeElement = document.activeElement;
+    if (activeElement === document.body || artwork.current?.contains(activeElement)) {
+      title.current?.focus();
+    }
+  }
+
+  async function closeArtwork() {
+    if (closing.current) return;
+    closing.current = true;
+
+    // Reverse the running reveal so dismissal also works mid-animation.
+    const animations = [
+      ...(artworkMotion.current?.getAnimations() ?? []),
+      ...(intro.current?.getAnimations() ?? []),
+    ];
+    for (const animation of animations) animation.reverse();
+    if (animations.length) {
+      await Promise.allSettled(animations.map((animation) => animation.finished));
+    }
+
+    reset();
   }
 
   return (
@@ -43,10 +67,10 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
       className="home-hero-scale home-hero-layout relative z-[1] mx-auto w-full max-w-[43em] px-4 pt-6 pb-[4.5em] sm:px-6 lg:max-w-[81em]"
       data-kaneki-visible={imageReady}
       onKeyDown={(event) => {
-        if (imageReady && event.key === "Escape" && !event.defaultPrevented) reset();
+        if (imageReady && event.key === "Escape" && !event.defaultPrevented) void closeArtwork();
       }}
     >
-      <div className="home-hero-panel min-w-0 rounded-[1.75em] p-5 sm:p-[1.5em]">
+      <div ref={intro} className="home-hero-panel min-w-0 rounded-[1.75em] p-5 sm:p-[1.5em]">
         <p className="mb-[1.43em] font-mono text-[0.875em] font-semibold uppercase tracking-[0.14em] text-ink">
           Researcher, engineer, angel investor
         </p>
@@ -66,7 +90,7 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
       </div>
       <div id={artworkId} ref={artwork} className="kaneki-artwork" hidden={!revealed}>
         {revealed && (
-          <div className="kaneki-artwork-motion" data-ready={imageReady}>
+          <div ref={artworkMotion} className="kaneki-artwork-motion" data-ready={imageReady}>
             <div className="kaneki-artwork-area relative mx-auto max-w-[36rem] lg:max-w-[min(36em,72dvh)]">
               <Image
                 src="/kaneki-hero.png"
@@ -85,7 +109,7 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
                   type="button"
                   aria-label="Close Kaneki Easter egg"
                   className="kaneki-close pointer-events-auto absolute top-0 right-0 grid min-h-11 cursor-pointer place-items-center rounded-full bg-neutral-950/85 px-3 text-white ring-1 ring-white/30 hover:bg-neutral-800"
-                  onClick={reset}
+                  onClick={closeArtwork}
                 >
                   <span className="kaneki-close-label text-sm font-medium">Hide Kaneki</span>
                   <svg aria-hidden="true" viewBox="0 0 24 24" className="kaneki-close-icon size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

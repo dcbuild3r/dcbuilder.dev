@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Homepage", () => {
-  test("reveals Kaneki on the eleventh click and moves him beside the intro", async ({ page }) => {
+  test("reveals Kaneki on the eleventh click and reverses the reveal on dismissal", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await expect(page).toHaveTitle(/dcbuilder.eth/);
@@ -32,11 +32,49 @@ test.describe("Homepage", () => {
     }).toBe(true);
     await expect(page.getByRole("link", { name: "Read the blog" })).toBeInViewport();
 
+    await animatedArtwork.evaluate((element) => Promise.all(element.getAnimations().map(({ finished }) => finished)));
     await page.keyboard.press("Escape");
+    for (const item of [animatedArtwork, intro]) {
+      expect(await item.evaluate(async (element) => {
+        const animation = element.getAnimations()[0];
+        await animation.ready;
+        return animation.playbackRate;
+      })).toBe(-1);
+    }
     await expect(artwork).toHaveCount(0);
+    expect((await intro.boundingBox())!.x).toBeCloseTo(initialIntro.x);
     await expect(name).toBeFocused();
     await name.press("Enter");
     await expect(name).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("can reverse the reveal before it finishes", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const name = page.getByRole("button", { name: "dcbuilder.eth", exact: true });
+
+    for (let click = 0; click < 11; click += 1) {
+      await name.press("Enter");
+    }
+
+    const motion = page.locator('.kaneki-artwork-motion[data-ready="true"]');
+    await motion.evaluate((element) => {
+      const animation = element.getAnimations()[0];
+      animation.pause();
+      animation.currentTime = 500;
+    });
+    await name.press("Escape");
+    const playback = await motion.evaluate(async (element) => {
+      const animation = element.getAnimations()[0];
+      await animation.ready;
+      return { rate: animation.playbackRate, time: animation.currentTime };
+    });
+    expect(playback.rate).toBe(-1);
+    expect(playback.time).toBeLessThanOrEqual(500);
+    const blog = page.getByRole("link", { name: "Read the blog" });
+    await blog.focus();
+    await expect(motion).toHaveCount(0);
+    await expect(blog).toBeFocused();
   });
 
   test("shows the close icon only after a continuous two-second hover", async ({ page }) => {
