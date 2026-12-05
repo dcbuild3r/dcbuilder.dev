@@ -3,14 +3,16 @@ import { load } from "cheerio";
 import type { Candidate } from "@/data/candidates";
 import type { Job } from "@/data/jobs";
 import type { AggregatedNewsItem } from "@/lib/news";
-import { RSS_PATH, RSS_TITLE, SITE_URL } from "@/lib/site";
+import { RSS_FEEDS, SITE_URL } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
+const newsImage = "https://example.com/news.png?width=640&height=480";
 const news: AggregatedNewsItem = {
   id: "shared-id",
   title: "Research & <engineering> 🚀\u0000",
   description: "A literal <tag> & a quote",
   url: "/blog/research?source=rss&ref=example",
+  image: newsImage,
   type: "blog",
   category: "crypto",
   date: "2026-11-30",
@@ -20,7 +22,7 @@ const news: AggregatedNewsItem = {
 const job: Job = {
   id: "shared-id",
   title: "Research Engineer",
-  company: { name: "Example", logo: "", website: "", category: "portfolio" },
+  company: { name: "Example", logo: "/logos/example.png", website: "", category: "portfolio" },
   link: "https://example.com/apply",
   location: "Remote",
   createdAt: new Date("2026-12-02T10:00:00Z"),
@@ -31,6 +33,7 @@ const candidate: Candidate = {
   title: "Engineer",
   bio: "",
   location: "Prague",
+  profileImage: "https://example.com/candidate.png",
   remote: true,
   skills: [],
   experience: "3-5",
@@ -47,7 +50,10 @@ const getPublicAllNews = mock(async (_options: { includeCompanyTimelineNews: boo
 const getPublicJobsFromDB = mock(async () => [job]);
 const getPublicCandidatesFromDB = mock(async () => [
   candidate,
-  { ...candidate, id: "anonymous-id", visibility: "anonymous", name: "Anonymous Real Name" } satisfies Candidate,
+  {
+    ...candidate, id: "anonymous-id", visibility: "anonymous",
+    name: "Anonymous Real Name", profileImage: "https://example.com/hidden-image.png",
+  } satisfies Candidate,
   { ...candidate, id: "inactive-id", availability: "not-looking" } satisfies Candidate,
 ]);
 
@@ -55,9 +61,14 @@ mock.module("@/lib/news", () => ({ getPublicAllNews }));
 mock.module("@/lib/data", () => ({ getPublicJobsFromDB, getPublicCandidatesFromDB }));
 
 const { GET } = await import("@/app/rss.xml/route");
+const { GET: getNewsRss } = await import("@/app/(site)/news/rss.xml/route");
+const { GET: getJobsRss } = await import("@/app/(site)/jobs/rss.xml/route");
+const { GET: getCandidatesRss } = await import("@/app/(site)/candidates/rss.xml/route");
 
 beforeEach(() => {
   getPublicAllNews.mockClear();
+  getPublicJobsFromDB.mockClear();
+  getPublicCandidatesFromDB.mockClear();
 });
 
 test("publishes the three sections newest first and only includes active public profiles", async () => {
@@ -69,8 +80,8 @@ test("publishes the three sections newest first and only includes active public 
   expect(response.headers.get("content-type")).toBe("application/rss+xml; charset=utf-8");
   expect(getPublicAllNews).toHaveBeenCalledWith({ includeCompanyTimelineNews: true });
   expect($("rss").attr("version")).toBe("2.0");
-  expect($("channel > title").text()).toBe(RSS_TITLE);
-  expect($("channel > atom\\:link").attr("href")).toBe(SITE_URL + RSS_PATH);
+  expect($("channel > title").text()).toBe(RSS_FEEDS.all.title);
+  expect($("channel > atom\\:link").attr("href")).toBe(SITE_URL + RSS_FEEDS.all.path);
   expect($("item > category").map((_, item) => $(item).text()).get()).toEqual(["Candidates", "News", "Jobs"]);
   expect($("item > link").map((_, item) => $(item).text()).get()).toEqual([
     `${SITE_URL}/candidates?candidate=shared-id`,
@@ -85,10 +96,51 @@ test("publishes the three sections newest first and only includes active public 
   expect($("item").eq(1).find("title").text()).toBe("Research & <engineering> 🚀");
   expect($("item").eq(1).find("description").text()).toBe("A literal &lt;tag&gt; &amp; a quote");
   expect($("item").eq(1).find("pubDate").text()).toBe("Thu, 03 Dec 2026 08:00:00 GMT");
+  const imageUrls = ["https://example.com/candidate.png", newsImage, SITE_URL + "/logos/example.png"];
+  expect($("media\\:content[medium='image']").map((_, image) => $(image).attr("url")).get()).toEqual(imageUrls);
+  expect($("media\\:thumbnail").map((_, image) => $(image).attr("url")).get()).toEqual(imageUrls);
   expect(body).not.toContain("anonymous-id");
   expect(body).not.toContain("Anonymous Real Name");
+  expect(body).not.toContain("hidden-image.png");
   expect(body).not.toContain("inactive-id");
   expect(body).not.toContain("private-contact@example.com");
+});
+
+test("uses a safe public image fallback and skips entries with no usable image", async () => {
+  getPublicAllNews.mockResolvedValueOnce([
+    { ...news, image: "javascript:void(0)", sourceImage: "https://example.com/source.jpg" },
+    { ...news, id: "missing-image", image: "https://secret:token@example.com/image.png" },
+  ]);
+  const body = await (await getNewsRss()).text();
+  const $ = load(body, { xml: true });
+
+  expect($("item > media\\:thumbnail").map((_, image) => $(image).attr("url")).get())
+    .toEqual(["https://example.com/source.jpg"]);
+  expect(body).not.toContain("secret:token");
+});
+
+test.each([
+  ["news", getNewsRss, getPublicAllNews, "news-blog"],
+  ["jobs", getJobsRss, getPublicJobsFromDB, "job"],
+  ["candidates", getCandidatesRss, getPublicCandidatesFromDB, "candidate"],
+] as const)("%s feed uses only its source and keeps the combined feed's item IDs", async (section, handler, loader, id) => {
+  const res = await handler();
+  expect(res.status).toBe(200);
+  const $ = load(await res.text(), { xml: true });
+  const config = RSS_FEEDS[section];
+
+  expect($("channel > title").text()).toBe(config.title);
+  expect($("channel > link").text()).toBe(SITE_URL + config.page);
+  expect($("channel > atom\\:link").attr("href")).toBe(SITE_URL + config.path);
+  expect($("item")).toHaveLength(1);
+  expect($("item > category").text()).toBe(config.label);
+  expect($("item > guid").text()).toBe(`${SITE_URL}/#rss-${id}-shared-id`);
+  expect(loader).toHaveBeenCalledTimes(1);
+  expect(
+    getPublicAllNews.mock.calls.length
+    + getPublicJobsFromDB.mock.calls.length
+    + getPublicCandidatesFromDB.mock.calls.length,
+  ).toBe(1);
 });
 
 test("caps prolific sections and preserves entries from the other sections", async () => {
@@ -116,12 +168,18 @@ test("returns a retryable uncached error when a source fails", async () => {
   const response = await GET();
   expect(response.status).toBe(503);
   expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(response.headers.get("vercel-cdn-cache-control")).toBe("no-store");
   expect(response.headers.get("retry-after")).toBe("60");
 });
 
 test("advertises the feed alongside the canonical page URL", () => {
   expect(pageMetadata({ title: "News", path: "/news" }).alternates).toEqual({
     canonical: SITE_URL + "/news",
-    types: { "application/rss+xml": [{ url: SITE_URL + RSS_PATH, title: RSS_TITLE }] },
+    types: {
+      "application/rss+xml": [RSS_FEEDS.news, RSS_FEEDS.all].map((feed) => ({
+        url: SITE_URL + feed.path,
+        title: feed.title,
+      })),
+    },
   });
 });

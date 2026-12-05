@@ -13,7 +13,8 @@ import {
 	isFreshItem,
 	isPortfolioUpdateItem,
 } from "@/lib/news-filtering";
-import { NewsThumb, getNormalizedLogoSrc } from "./NewsThumb";
+import { getNormalizedLogoSrc } from "@/lib/news-images";
+import { NewsThumb } from "./NewsThumb";
 
 const inlineLinkClass = "pointer-events-auto inline-flex rounded-sm";
 
