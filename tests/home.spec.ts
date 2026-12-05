@@ -88,6 +88,7 @@ test.describe("Homepage", () => {
     }
 
     await expect(artwork).toBeVisible();
+    await page.mouse.move(0, 0);
     const motion = page.locator(".kaneki-artwork-motion");
     await motion.evaluate((element) => Promise.all(element.getAnimations().map(({ finished }) => finished)));
     await expect(close).toBeHidden();
