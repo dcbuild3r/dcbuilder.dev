@@ -72,6 +72,21 @@ beforeEach(() => {
   getPublicCandidatesFromDB.mockClear();
 });
 
+test("advertises a reader-compatible channel icon on every RSS feed", async () => {
+  const handlers = { all: GET, news: getNewsRss, jobs: getJobsRss, candidates: getCandidatesRss };
+  for (const section of ["all", "news", "jobs", "candidates"] as const) {
+    const $ = load(await (await handlers[section]()).text(), { xml: true });
+    const image = $("channel > image");
+    const iconPath = "/rss-images/dcbuilder-feed-v1.png";
+    expect(image.find("url").text()).toBe(SITE_URL + iconPath);
+    expect(image.find("title").text()).toBe($("channel > title").text());
+    expect(image.find("link").text()).toBe($("channel > link").text());
+    expect(image.find("width").text()).toBe("144");
+    expect(image.find("height").text()).toBe("144");
+    expect(await Bun.file(`public${iconPath}`).exists()).toBe(true);
+  }
+});
+
 test("publishes the three sections newest first and only includes active public profiles", async () => {
   const response = await GET();
   const body = await response.text();
