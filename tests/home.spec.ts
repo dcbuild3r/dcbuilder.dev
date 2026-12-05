@@ -1,12 +1,14 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Homepage", () => {
-  test("reveals Kaneki on the eleventh click and resets when dismissed", async ({ page }) => {
+  test("reveals Kaneki on the eleventh click and moves him beside the intro", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await expect(page).toHaveTitle(/dcbuilder.eth/);
     const name = page.getByRole("button", { name: "dcbuilder.eth", exact: true });
-    const dialog = page.getByRole("dialog", { name: "Kaneki Easter egg" });
     const artwork = page.getByAltText("Ken Kaneki");
+    const intro = page.locator(".home-hero-panel");
+    const initialIntro = (await intro.boundingBox())!;
     await expect(artwork).toHaveCount(0);
     await expect(page.locator(".home-gpu-field")).toBeAttached();
     await expect(page.locator("canvas.home-gpu-canvas")).toBeAttached();
@@ -18,19 +20,23 @@ test.describe("Homepage", () => {
     }
 
     await name.click();
-    await expect(dialog).toBeVisible();
-    await expect(page.locator("html")).toHaveCSS("overflow-y", "hidden");
-    await expect(artwork).toHaveAttribute("data-ready", "true");
-    await expect(artwork).toHaveCSS("animation-name", "kaneki-appear");
-    await expect(dialog.getByRole("button", { name: "Close Kaneki Easter egg" })).toBeFocused();
+    await expect(name).toHaveAttribute("aria-expanded", "true");
+    await expect(artwork).toBeVisible();
+    const animatedArtwork = page.locator(".kaneki-artwork-motion");
+    await expect(animatedArtwork).toHaveCSS("animation-name", "kaneki-move-right");
+    await expect.poll(async () => {
+      const currentIntro = (await intro.boundingBox())!;
+      const currentArtwork = (await artwork.boundingBox())!;
+      return currentIntro.x < initialIntro.x - 100
+        && currentArtwork.x >= currentIntro.x + currentIntro.width;
+    }).toBe(true);
+    await expect(page.getByRole("link", { name: "Read the blog" })).toBeInViewport();
 
     await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
-    await expect(page.locator("html")).not.toHaveCSS("overflow-y", "hidden");
     await expect(artwork).toHaveCount(0);
     await expect(name).toBeFocused();
     await name.press("Enter");
-    await expect(dialog).toBeHidden();
+    await expect(name).toHaveAttribute("aria-expanded", "false");
   });
 
   test.describe("mobile with reduced motion", () => {
@@ -40,18 +46,18 @@ test.describe("Homepage", () => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/");
       const name = page.getByRole("button", { name: "dcbuilder.eth", exact: true });
-      const dialog = page.getByRole("dialog", { name: "Kaneki Easter egg" });
+      const artwork = page.getByRole("img", { name: "Ken Kaneki" });
 
       for (let tap = 0; tap < 11; tap += 1) {
         await name.tap();
       }
 
-      const artwork = dialog.getByRole("img", { name: "Ken Kaneki" });
-      await expect(artwork).toHaveAttribute("data-ready", "true");
-      await expect(artwork).toHaveCSS("animation-name", "none");
+      await expect(name).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(".kaneki-artwork-motion")).toHaveCSS("animation-name", "none");
       await expect(artwork).toBeInViewport({ ratio: 1 });
-      await dialog.getByRole("button", { name: "Close Kaneki Easter egg" }).tap();
-      await expect(dialog).toBeHidden();
+      await page.getByRole("button", { name: "Close Kaneki Easter egg" }).tap();
+      await expect(artwork).toHaveCount(0);
+      await expect(name).toBeInViewport();
     });
   });
 

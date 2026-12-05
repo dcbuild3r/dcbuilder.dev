@@ -1,72 +1,96 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 const REVEAL_CLICK_COUNT = 11;
 
-export function KanekiEasterEgg() {
+export function KanekiEasterEgg({ children }: { children: ReactNode }) {
+  const artworkId = useId();
   const clicks = useRef(0);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLButtonElement>(null);
+  const artwork = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
   const [imageReady, setImageReady] = useState(false);
 
   function revealOnEleventhClick() {
     clicks.current += 1;
-    if (clicks.current !== REVEAL_CLICK_COUNT) return;
+    if (clicks.current === REVEAL_CLICK_COUNT) setRevealed(true);
+  }
 
-    dialog.current?.showModal();
-    setRevealed(true);
+  function showArtwork() {
+    setImageReady(true);
+    if (window.matchMedia("(width < 64rem)").matches) {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      artwork.current?.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "instant" : "smooth" });
+    }
   }
 
   function reset() {
     clicks.current = 0;
     setRevealed(false);
     setImageReady(false);
+    title.current?.focus();
   }
 
   return (
-    <>
-      <h1 className="text-[clamp(2.35rem,10vw,2.8rem)] font-semibold leading-[0.92] tracking-[-0.065em] text-ink sm:text-[clamp(2.8rem,6vw,5.4em)]">
-        <button
-          type="button"
-          className="cursor-pointer select-none rounded-sm text-left [touch-action:manipulation]"
-          onClick={revealOnEleventhClick}
-        >
-          dcbuilder.eth
-        </button>
-      </h1>
-      <dialog
-        ref={dialog}
-        aria-label="Kaneki Easter egg"
-        className="kaneki-reveal fixed inset-0 m-auto max-h-none max-w-none overflow-visible bg-transparent p-0"
-        onClose={reset}
-      >
-        <button
-          type="button"
-          aria-label="Close Kaneki Easter egg"
-          className="absolute top-0 right-0 z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-neutral-950/85 text-white ring-1 ring-white/30 hover:bg-neutral-800"
-          onClick={() => dialog.current?.close()}
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
-        </button>
+    <div
+      className="home-hero-scale home-hero-layout relative z-[1] mx-auto w-full max-w-[43em] px-4 pt-6 pb-[4.5em] sm:px-6 lg:max-w-[81em]"
+      data-kaneki-visible={imageReady}
+      onKeyDown={(event) => {
+        if (imageReady && event.key === "Escape" && !event.defaultPrevented) reset();
+      }}
+    >
+      <div className="home-hero-panel min-w-0 rounded-[1.75em] p-5 sm:p-[1.5em]">
+        <p className="mb-[1.43em] font-mono text-[0.875em] font-semibold uppercase tracking-[0.14em] text-ink">
+          Researcher, engineer, angel investor
+        </p>
+        <h1 className="text-[clamp(2.35rem,10vw,2.8rem)] font-semibold leading-[0.92] tracking-[-0.065em] text-ink sm:text-[clamp(2.8rem,6vw,5.4em)]">
+          <button
+            ref={title}
+            type="button"
+            aria-controls={artworkId}
+            aria-expanded={imageReady}
+            className="cursor-pointer select-none rounded-sm text-left [touch-action:manipulation]"
+            onClick={revealOnEleventhClick}
+          >
+            dcbuilder.eth
+          </button>
+        </h1>
+        {children}
+      </div>
+      <div id={artworkId} ref={artwork} className="kaneki-artwork" hidden={!revealed}>
         {revealed && (
-          <Image
-            src="/kaneki-hero.png"
-            alt="Ken Kaneki"
-            width={1254}
-            height={1254}
-            sizes="min(calc(100vw - 2rem), 82vh, 48rem)"
-            loading="eager"
-            draggable={false}
-            className="kaneki-reveal-image h-auto w-full"
-            data-ready={imageReady}
-            onLoad={() => setImageReady(true)}
-          />
+          <div className="kaneki-artwork-motion" data-ready={imageReady}>
+            <div className="relative mx-auto max-w-[36rem] lg:max-w-[min(36em,72dvh)]">
+              <Image
+                src="/kaneki-hero.png"
+                alt="Ken Kaneki"
+                width={1254}
+                height={1254}
+                sizes="(min-width: 64rem) min(47vw, 72vh), (min-width: 40rem) 36rem, calc(100vw - 2rem)"
+                loading="eager"
+                draggable={false}
+                className="h-auto w-full"
+                onLoad={showArtwork}
+                onError={reset}
+              />
+              {imageReady && (
+                <button
+                  type="button"
+                  aria-label="Close Kaneki Easter egg"
+                  className="pointer-events-auto absolute top-0 right-0 grid size-11 cursor-pointer place-items-center rounded-full bg-neutral-950/85 text-white ring-1 ring-white/30 hover:bg-neutral-800"
+                  onClick={reset}
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="m6 6 12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          </div>
         )}
-      </dialog>
-    </>
+      </div>
+    </div>
   );
 }

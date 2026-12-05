@@ -69,12 +69,7 @@ export default async function Home() {
       <JsonLd data={personJsonLd()} />
       <section className="home-landing flex min-h-[calc(100dvh-64px)] items-center lg:min-h-[calc(100dvh-70px)]">
         <HomeGpuCanvas />
-        <div className="home-hero-scale relative z-[1] mx-auto w-full max-w-[43em] px-4 pt-6 pb-[4.5em] sm:px-6">
-          <div className="home-hero-panel rounded-[1.75em] p-5 sm:p-[1.5em]">
-            <p className="mb-[1.43em] font-mono text-[0.875em] font-semibold uppercase tracking-[0.14em] text-ink">
-              Researcher, engineer, angel investor
-            </p>
-            <KanekiEasterEgg />
+        <KanekiEasterEgg>
             <div className="mt-[1.5em] flex flex-wrap gap-[0.75em]">
               <Link href="/blog" className={buttonClass({ className: heroButton })}>
                 <svg aria-hidden="true" className="size-[1.24em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -104,9 +99,7 @@ export default async function Home() {
                 </p>
               </section>
             </div>
-          </div>
-
-        </div>
+        </KanekiEasterEgg>
         <a
           href="#latest"
           aria-label="Scroll to latest writing"
