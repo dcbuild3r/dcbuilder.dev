@@ -192,6 +192,29 @@ test("publishes the full News archive without changing the combined feed limit",
   expect(combined("item > category").filter((_, node) => combined(node).text() === "News")).toHaveLength(25);
 });
 
+test("publishes every job in the Jobs feed and uses the opaque World logo in both feeds", async () => {
+  const worldLogo = "https://pub-a22f31a467534add843b6cf22cf4f443.r2.dev/investments/world.png";
+  const jobs = Array.from({ length: 178 }, (_, index) => ({
+    ...job,
+    id: `job-${index}`,
+    ...(index === 177 ? { company: { ...job.company, name: "World", logo: worldLogo } } : {}),
+    createdAt: new Date(Date.UTC(2026, 11, 5, 0, index)),
+  }));
+  getPublicJobsFromDB.mockResolvedValueOnce(jobs).mockResolvedValueOnce(jobs);
+  const section = load(await (await getJobsRss()).text(), { xml: true });
+  const combined = load(await (await GET()).text(), { xml: true });
+
+  expect(section("item")).toHaveLength(178);
+  expect(section("item > link").first().text()).toBe(`${SITE_URL}/jobs?job=job-177`);
+  expect(section("item > link").last().text()).toBe(`${SITE_URL}/jobs?job=job-0`);
+  expect(combined("item > category").filter((_, node) => combined(node).text() === "Jobs")).toHaveLength(25);
+  for (const feed of [section, combined]) {
+    const world = feed("item").filter((_, node) => feed(node).find("title").text().endsWith(" at World"));
+    expect(world.find("media\\:content").attr("url")).toBe(`${SITE_URL}/rss-images/world-on-white.webp`);
+    expect(world.find("media\\:thumbnail").attr("url")).toBe(`${SITE_URL}/rss-images/world-on-white.webp`);
+  }
+});
+
 test("returns a retryable uncached error when a source fails", async () => {
   getPublicAllNews.mockRejectedValueOnce(new Error("Database unavailable"));
   const response = await GET();
