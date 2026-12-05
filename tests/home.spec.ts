@@ -77,9 +77,8 @@ test.describe("Homepage", () => {
     await expect(blog).toBeFocused();
   });
 
-  test("shows the close icon only after a continuous two-second hover", async ({ page }) => {
+  test("shows the close icon after a sustained hover and hides it before the exit finishes", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const name = page.getByRole("button", { name: "dcbuilder.eth", exact: true });
     const artwork = page.getByAltText("Ken Kaneki");
@@ -89,6 +88,8 @@ test.describe("Homepage", () => {
     }
 
     await expect(artwork).toBeVisible();
+    const motion = page.locator(".kaneki-artwork-motion");
+    await motion.evaluate((element) => Promise.all(element.getAnimations().map(({ finished }) => finished)));
     await expect(close).toBeHidden();
     await artwork.hover();
     await page.waitForTimeout(1100);
@@ -105,6 +106,12 @@ test.describe("Homepage", () => {
     await artwork.hover();
     await expect(close).toBeVisible();
     await close.click();
+    await expect(close).toHaveCount(0);
+    expect(await motion.evaluate(async (element) => {
+      const animation = element.getAnimations()[0];
+      await animation.ready;
+      return animation.playbackRate;
+    })).toBe(-1);
     await expect(artwork).toHaveCount(0);
     await expect(name).toBeFocused();
   });
