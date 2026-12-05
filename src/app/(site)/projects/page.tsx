@@ -209,12 +209,12 @@ const WORLD_REPOS: Repo[] = [
 			"Batches Semaphore Merkle tree updates into one transaction, with a gnark SNARK proving the batch is correct and circuits transpiled to Lean.",
 	},
 	{
-		repo: "worldcoin/proto-neural-zkp",
-		title: "zkML",
-		tags: ["Rust", "plonky2", "Research"],
-		url: "https://github.com/worldcoin/awesome-zkml",
+		repo: "worldcoin/semaphore-rs",
+		title: "semaphore-rs",
+		tags: ["Rust", "Groth16", "ZK"],
+		url: "https://github.com/worldcoin/semaphore-rs",
 		description:
-			"Proving neural network inference in zero knowledge to make proof of personhood more trustless and auditable. A plonky2 prototype and the awesome-zkml resource list.",
+			"Rust toolkit for Semaphore with identity commitments, Poseidon Merkle trees, and Groth16 proof generation and verification.",
 	},
 	{
 		repo: "dcbuild3r/ptau-deserializer",
