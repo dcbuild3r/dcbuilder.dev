@@ -1,13 +1,64 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Homepage", () => {
-  test("should render hero section with image", async ({ page }) => {
+  test("reveals Kaneki on the eleventh click and moves him beside the intro", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await expect(page).toHaveTitle(/dcbuilder.eth/);
-    const heroImage = page.locator('img[alt="dcbuilder.eth"]');
-    await expect(heroImage).toBeVisible();
+    const name = page.getByRole("button", { name: "dcbuilder.eth", exact: true });
+    const artwork = page.getByAltText("Ken Kaneki");
+    const intro = page.locator(".home-hero-panel");
+    const initialIntro = (await intro.boundingBox())!;
+    await expect(artwork).toHaveCount(0);
     await expect(page.locator(".home-gpu-field")).toBeAttached();
     await expect(page.locator("canvas.home-gpu-canvas")).toBeAttached();
+
+    await name.focus();
+    for (let click = 0; click < 10; click += 1) {
+      await name.click();
+      await expect(artwork).toHaveCount(0);
+    }
+
+    await name.click();
+    await expect(name).toHaveAttribute("aria-expanded", "true");
+    await expect(artwork).toBeVisible();
+    const animatedArtwork = page.locator(".kaneki-artwork-motion");
+    await expect(animatedArtwork).toHaveCSS("animation-name", "kaneki-move-right");
+    await expect.poll(async () => {
+      const currentIntro = (await intro.boundingBox())!;
+      const currentArtwork = (await artwork.boundingBox())!;
+      return currentIntro.x < initialIntro.x - 100
+        && currentArtwork.x >= currentIntro.x + currentIntro.width;
+    }).toBe(true);
+    await expect(page.getByRole("link", { name: "Read the blog" })).toBeInViewport();
+
+    await page.keyboard.press("Escape");
+    await expect(artwork).toHaveCount(0);
+    await expect(name).toBeFocused();
+    await name.press("Enter");
+    await expect(name).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test.describe("mobile with reduced motion", () => {
+    test.use({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+
+    test("reveals Kaneki on tap without motion", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+      const name = page.getByRole("button", { name: "dcbuilder.eth", exact: true });
+      const artwork = page.getByRole("img", { name: "Ken Kaneki" });
+
+      for (let tap = 0; tap < 11; tap += 1) {
+        await name.tap();
+      }
+
+      await expect(name).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(".kaneki-artwork-motion")).toHaveCSS("animation-name", "none");
+      await expect(artwork).toBeInViewport({ ratio: 1 });
+      await page.getByRole("button", { name: "Close Kaneki Easter egg" }).tap();
+      await expect(artwork).toHaveCount(0);
+      await expect(name).toBeInViewport();
+    });
   });
 
   test("publishes installable app metadata and an iOS touch icon", async ({ page }) => {

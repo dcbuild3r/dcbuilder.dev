@@ -2,10 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { HomeGpuCanvas } from "@/components/HomeGpuCanvas";
+import { KanekiEasterEgg } from "@/components/KanekiEasterEgg";
 import { DescentFigure } from "@/components/convergence/DescentFigure";
 import { buttonClass } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { HERO, SECTIONS } from "@/data/home";
+import { SECTIONS } from "@/data/home";
 import { formatBlogDate, getPublicAllPosts } from "@/lib/blog";
 import { getInvestmentLogoVariants, getInvestmentTile } from "@/lib/investment-branding";
 import { getCandidateCount, getInvestments, getJobCountsByCompany } from "@/lib/portfolio-data";
@@ -68,14 +69,7 @@ export default async function Home() {
       <JsonLd data={personJsonLd()} />
       <section className="home-landing flex min-h-[calc(100dvh-64px)] items-center lg:min-h-[calc(100dvh-70px)]">
         <HomeGpuCanvas />
-        <div className="home-hero-scale relative z-[1] mx-auto grid w-full max-w-[81em] gap-x-[2em] gap-y-[3em] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.16fr)] px-6 pt-6 pb-[4.5em]">
-          <div className="home-hero-panel min-w-0 rounded-[1.75em] p-[1.5em]">
-            <p className="mb-[1.43em] font-mono text-[0.875em] font-semibold uppercase tracking-[0.14em] text-ink">
-              Researcher, engineer, angel investor
-            </p>
-            <h1 className="text-[clamp(2.8rem,6vw,5.4em)] font-semibold leading-[0.92] tracking-[-0.065em] text-ink">
-              dcbuilder.eth
-            </h1>
+        <KanekiEasterEgg>
             <div className="mt-[1.5em] flex flex-wrap gap-[0.75em]">
               <Link href="/blog" className={buttonClass({ className: heroButton })}>
                 <svg aria-hidden="true" className="size-[1.24em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -105,21 +99,7 @@ export default async function Home() {
                 </p>
               </section>
             </div>
-          </div>
-
-          <div className="home-kaneki relative mx-auto w-full max-w-[34rem] overflow-clip xl:max-w-none">
-            <Image
-              src={HERO.image}
-              alt={HERO.alt}
-              width={1254}
-              height={1254}
-              sizes="(min-width: 1280px) 55vw, (min-width: 592px) 34rem, calc(100vw - 3rem)"
-              className="home-kaneki-image absolute left-1/2 -translate-x-1/2 object-contain object-top"
-              preload
-              draggable={false}
-            />
-          </div>
-        </div>
+        </KanekiEasterEgg>
         <a
           href="#latest"
           aria-label="Scroll to latest writing"

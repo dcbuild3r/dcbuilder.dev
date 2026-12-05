@@ -1,8 +1,3 @@
-export const HERO = {
-  image: "/kaneki-hero.png",
-  alt: "dcbuilder.eth",
-};
-
 export const SECTIONS = {
   research: {
     title: "Research",

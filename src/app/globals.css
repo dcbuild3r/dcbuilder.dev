@@ -130,21 +130,80 @@ body {
   font-size: clamp(16px, min(1.111vw, 1.778dvh), 32px);
 }
 
-.home-kaneki {
-  /* Visible bounds of the transparent 1254px square artwork. */
-  aspect-ratio: 1186 / 1072;
+.kaneki-artwork {
+  pointer-events: none;
+  scroll-margin-block: 4.5rem 1rem;
+  margin-block-start: 1.5rem;
 }
 
-.home-kaneki-image {
-  top: -0.65%;
-  width: 105.73%;
-  max-width: none;
-  height: 116.98%;
+.kaneki-artwork-motion[data-ready="false"] {
+  visibility: hidden;
 }
 
-@media (width >= 80rem) {
-  .home-kaneki {
-    aspect-ratio: auto;
+@media (width >= 64rem) {
+  .home-hero-layout {
+    --hero-gap: 2em;
+    --hero-center-offset: calc(50% + var(--hero-gap) / 2);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--hero-gap);
+  }
+
+  .home-hero-panel {
+    translate: var(--hero-center-offset);
+  }
+
+  .home-hero-layout[data-kaneki-visible="true"] .home-hero-panel {
+    translate: 0;
+  }
+
+  .kaneki-artwork {
+    margin-block-start: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kaneki-artwork-motion[data-ready="true"] {
+    animation: kaneki-appear 450ms ease-out both;
+  }
+
+  @media (width >= 64rem) {
+    .home-hero-panel {
+      transition: translate 780ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .home-hero-layout[data-kaneki-visible="true"] .home-hero-panel {
+      transition-delay: 320ms;
+    }
+
+    .kaneki-artwork-motion[data-ready="true"] {
+      animation: kaneki-move-right 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes kaneki-move-right {
+      0% {
+        opacity: 0;
+        transform: translateX(calc(-1 * var(--hero-center-offset))) translateY(1.5rem) scale(0.92);
+      }
+
+      29% {
+        opacity: 1;
+        transform: translateX(calc(-1 * var(--hero-center-offset)));
+      }
+
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+
+  @keyframes kaneki-appear {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
   }
 }
 
