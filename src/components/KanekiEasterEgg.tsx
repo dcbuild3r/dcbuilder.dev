@@ -8,13 +8,13 @@ const REVEAL_CLICK_COUNT = 11;
 export function KanekiEasterEgg({ children }: { children: ReactNode }) {
   const artworkId = useId();
   const clicks = useRef(0);
-  const closing = useRef(false);
   const title = useRef<HTMLButtonElement>(null);
   const artwork = useRef<HTMLDivElement>(null);
   const artworkMotion = useRef<HTMLDivElement>(null);
   const intro = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
   const [imageReady, setImageReady] = useState(false);
+  const [closing, setClosing] = useState(false);
 
   function activateTitle() {
     if (imageReady) {
@@ -36,7 +36,7 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
 
   function reset() {
     clicks.current = 0;
-    closing.current = false;
+    setClosing(false);
     setRevealed(false);
     setImageReady(false);
     const activeElement = document.activeElement;
@@ -46,8 +46,8 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
   }
 
   async function closeArtwork() {
-    if (closing.current) return;
-    closing.current = true;
+    if (closing) return;
+    setClosing(true);
 
     // Reverse the running reveal so dismissal also works mid-animation.
     const animations = [
@@ -104,7 +104,7 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
                 onLoad={showArtwork}
                 onError={reset}
               />
-              {imageReady && (
+              {imageReady && !closing && (
                 <button
                   type="button"
                   aria-label="Close Kaneki Easter egg"
