@@ -196,16 +196,22 @@ body {
   }
 
   @media (width >= 64rem) {
-    .home-hero-panel {
-      transition: translate 780ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
     .home-hero-layout[data-kaneki-visible="true"] .home-hero-panel {
-      transition-delay: 320ms;
+      animation: home-intro-move-left 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .kaneki-artwork-motion[data-ready="true"] {
       animation: kaneki-move-right 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes home-intro-move-left {
+      0%, 29% {
+        translate: var(--hero-center-offset);
+      }
+
+      100% {
+        translate: 0;
+      }
     }
 
     @keyframes kaneki-move-right {
