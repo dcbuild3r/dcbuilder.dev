@@ -4,9 +4,11 @@ import { connection } from "next/server";
 import { HomeGpuCanvas } from "@/components/HomeGpuCanvas";
 import { KanekiEasterEgg } from "@/components/KanekiEasterEgg";
 import { DescentFigure } from "@/components/convergence/DescentFigure";
+import { EpicenterMark, PortalMark } from "@/components/convergence/ProductMarks";
 import { buttonClass } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SECTIONS } from "@/data/home";
+import { EPICENTER, PORTAL } from "@/data/projects";
 import { formatBlogDate, getPublicAllPosts } from "@/lib/blog";
 import { getInvestmentLogoVariants, getInvestmentTile } from "@/lib/investment-branding";
 import { getCandidateCount, getInvestments, getJobCountsByCompany } from "@/lib/portfolio-data";
@@ -246,17 +248,22 @@ export default async function Home() {
               </li>
               <li className="rounded-[14px] bg-[#91f27f]/12 px-[18px] py-4">
                 <span className="block text-[15px] font-semibold text-[#91f27f]">Developing agentic tooling</span>
-                <span className="mt-0.5 block text-sm leading-normal text-[#f4f3ee]/75">
-                  <a href="https://portal.convergencelabs.xyz/" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#e9c15f] underline">
-                    Portal
-                  </a>
-                  : your people, plans, notes, health and money in one app, on your own computer.{" "}
-                  <a href="https://epicenter.convergencelabs.xyz/" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#e9c15f] underline">
-                    Epicenter
-                  </a>
-                  : a self-hosted inbox for your messaging apps, email, and full message history. Your agents plug into
-                  both with scoped access.
-                </span>
+                <div className="mt-2 space-y-2 text-sm leading-normal text-[#f4f3ee]/75">
+                  <p>
+                    <a href={`https://${PORTAL.domain}/`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 align-middle font-semibold text-[#e9c15f] underline">
+                      <PortalMark className="size-5 text-[#f4f3ee]" />
+                      {PORTAL.title}
+                    </a>
+                    : your people, plans, notes, health and money in one app, on your own computer.
+                  </p>
+                  <p>
+                    <a href={`https://${EPICENTER.domain}/`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 align-middle font-semibold text-[#e9c15f] underline">
+                      <EpicenterMark className="size-5 text-[#f4f3ee]" />
+                      {EPICENTER.title}
+                    </a>
+                    : a self-hosted inbox for your messaging apps, email, and full message history.
+                  </p>
+                </div>
               </li>
             </ul>
           </div>

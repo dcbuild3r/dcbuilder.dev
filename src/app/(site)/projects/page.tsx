@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Inter_Tight } from "next/font/google";
+import { EpicenterMark, PortalMark } from "@/components/convergence/ProductMarks";
 import { GitHubIcon } from "@/components/ui/icons";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { pageMetadata } from "@/lib/seo";
@@ -36,26 +37,6 @@ function ConvergenceMark() {
 				</linearGradient>
 			</defs>
 			<path d="M20 16C23 35 29 52 36 52C43 52 49 35 52 16" fill="none" stroke="url(#cl-mark-p)" strokeWidth="8.5" />
-		</svg>
-	);
-}
-
-function PortalMark() {
-	return (
-		<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" className="size-8 shrink-0 text-ink">
-			<path d="M24 24h208v30H24Z M24 60h36v14H24Z M196 60h36v14h-36Z M28 80h30v124H28Z M198 80h30v124h-30Z M24 210h36v18H24Z M196 210h36v18h-36Z M64 228V124a64 64 0 0 1 128 0v104h-26V124a38 38 0 0 0-76 0v104Z" />
-		</svg>
-	);
-}
-
-function EpicenterMark() {
-	return (
-		<svg viewBox="0 0 32 32" aria-hidden="true" className="size-8 shrink-0 text-ink">
-			<g fill="none" stroke="currentColor" strokeWidth="2.6">
-				<circle cx="16" cy="16" r="10.5" />
-				<circle cx="16" cy="16" r="5.75" />
-			</g>
-			<circle cx="16" cy="16" r="2.5" fill="#ff5b3a" />
 		</svg>
 	);
 }
