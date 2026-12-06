@@ -714,6 +714,10 @@ code, pre, .font-mono {
   margin: 1.5em 0;
 }
 
+body:has(.blog-image-dialog[open]) {
+	overflow: hidden;
+}
+
 /* Video/iframe size in blog posts - match image width */
 .prose-custom iframe,
 .prose-custom video {

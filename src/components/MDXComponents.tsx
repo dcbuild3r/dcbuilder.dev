@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { isValidElement, type ReactNode } from "react";
+import { ArticleImagePreview } from "./ArticleImageViewer";
 import { MermaidDiagram } from "./MermaidDiagram";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,50 +22,39 @@ export function getMermaidSource(children: ReactNode): string | null {
 		: null;
 }
 
-export const mdxComponents: MDXComponents = {
-	// Replace img with Next.js optimized Image
-	img: (props) => {
-		const { src, alt, ...rest } = props as { src?: string; alt?: string };
-		if (!src) {
-			if (process.env.NODE_ENV === "development") {
-				console.warn(
-					"[MDXComponents] Image tag missing src attribute. Alt text:",
-					alt
-				);
-			}
-			return null;
-		}
+type MdxImageProps = React.ComponentPropsWithoutRef<"img"> & { src?: string };
 
-		// For external images, use regular img
-		if (src.startsWith("http")) {
-			return (
-				// eslint-disable-next-line @next/next/no-img-element
-				<img
-					src={src}
-					alt={alt || ""}
-					className="rounded-lg my-6 w-full"
-					{...rest}
-				/>
-			);
+function renderMdxImage({ src, alt = "", ...rest }: MdxImageProps) {
+	if (!src) {
+		if (process.env.NODE_ENV === "development") {
+			console.warn("[MDXComponents] Image tag missing src attribute. Alt text:", alt);
 		}
-
-		// For local images, use Next.js Image
+		return null;
+	}
+	if (src.startsWith("http")) {
 		return (
-			<span className="block my-6">
-				<Image
-					src={src}
-					alt={alt || ""}
-					width={800}
-					height={450}
-					className="rounded-lg w-full h-auto"
-				/>
-			</span>
+			// eslint-disable-next-line @next/next/no-img-element
+			<img src={src} alt={alt} className="rounded-lg my-6 w-full" {...rest} />
 		);
+	}
+	return <Image src={src} alt={alt} width={800} height={450} className="rounded-lg my-6 w-full h-auto" />;
+}
+
+export const mdxComponents: MDXComponents = {
+	img: (props: MdxImageProps) => {
+		const image = renderMdxImage(props);
+		return props.src && image ? (
+			<ArticleImagePreview src={props.src} alt={props.alt || ""}>{image}</ArticleImagePreview>
+		) : null;
 	},
 
 	// Style links
 	a: ({ href, children, ...props }) => {
 		const isExternal = href?.startsWith("http");
+		// A Markdown image used as a link keeps its navigation behavior.
+		const content = isValidElement<MdxImageProps>(children) && children.type === mdxComponents.img
+			? renderMdxImage(children.props)
+			: children;
 		if (isExternal) {
 			return (
 				<a
@@ -74,7 +64,7 @@ export const mdxComponents: MDXComponents = {
 					className="text-accent hover:underline"
 					{...props}
 				>
-					{children}
+					{content}
 				</a>
 			);
 		}
@@ -84,7 +74,7 @@ export const mdxComponents: MDXComponents = {
 				className="text-accent hover:underline"
 				{...props}
 			>
-				{children}
+				{content}
 			</Link>
 		);
 	},

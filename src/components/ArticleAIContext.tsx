@@ -1,6 +1,7 @@
 "use client";
 
 import { CaretDown, ChatCircleDots, Check, CopySimple } from "@phosphor-icons/react";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	buildAIClipboardPrompt,
@@ -8,12 +9,13 @@ import {
 	buildArticleMarkdownUrl,
 	type AIProvider,
 } from "@/lib/article-ai-context";
+import { cn } from "@/lib/utils";
 
-const providers: Array<{ id: AIProvider; label: string }> = [
-	{ id: "chatgpt", label: "ChatGPT" },
+const providers: Array<{ id: AIProvider; label: string; monochrome?: boolean }> = [
+	{ id: "chatgpt", label: "ChatGPT", monochrome: true },
 	{ id: "claude", label: "Claude" },
 	{ id: "gemini", label: "Gemini" },
-	{ id: "grok", label: "Grok" },
+	{ id: "grok", label: "Grok", monochrome: true },
 	{ id: "notebooklm", label: "NotebookLM" },
 ];
 
@@ -114,7 +116,7 @@ export function ArticleAIContext({ title }: ArticleAIContextProps) {
 	};
 
 	return (
-		<div ref={containerRef} className="relative">
+		<div ref={containerRef} className="relative ml-auto">
 			<button
 				ref={triggerRef}
 				type="button"
@@ -124,7 +126,7 @@ export function ArticleAIContext({ title }: ArticleAIContextProps) {
 				className="inline-flex items-center gap-2 min-h-11 rounded-full border border-violet-300 bg-violet-50 px-4 text-sm font-semibold text-violet-800 shadow-[0_4px_14px_rgba(124,58,237,0.16)] transition-colors hover:bg-violet-100 dark:border-violet-400/40 dark:bg-violet-500/15 dark:text-violet-200 dark:hover:bg-violet-500/25"
 			>
 				<ChatCircleDots size={18} weight="regular" aria-hidden="true" />
-				Use with AI
+				Ask AI
 				<CaretDown
 					size={14}
 					weight="bold"
@@ -136,7 +138,7 @@ export function ArticleAIContext({ title }: ArticleAIContextProps) {
 			{isOpen && (
 				<div
 					role="dialog"
-					aria-label="Use this article with AI"
+					aria-label="Ask AI about this article"
 					className="absolute right-0 top-full z-[var(--z-dropdown)] mt-2 w-[min(25rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-surface"
 				>
 					<button
@@ -145,7 +147,7 @@ export function ArticleAIContext({ title }: ArticleAIContextProps) {
 						disabled={copyState === "copying"}
 						className="flex w-full items-start gap-3 bg-surface-2 px-5 py-4 text-left transition-colors hover:bg-line disabled:cursor-wait disabled:opacity-70"
 					>
-						<span className="mt-0.5 text-red-500" aria-hidden="true">
+						<span className="mt-0.5 text-violet-600 dark:text-violet-300" aria-hidden="true">
 							{copyState === "copied" ? (
 								<Check size={22} weight="bold" />
 							) : (
@@ -175,7 +177,7 @@ export function ArticleAIContext({ title }: ArticleAIContextProps) {
 							<ChatCircleDots
 								size={22}
 								weight="regular"
-								className="mt-0.5 shrink-0 text-red-500"
+								className="mt-0.5 shrink-0 text-violet-600 dark:text-violet-300"
 								aria-hidden="true"
 							/>
 							<div>
@@ -194,8 +196,21 @@ export function ArticleAIContext({ title }: ArticleAIContextProps) {
 									key={provider.id}
 									type="button"
 									onClick={() => openProvider(provider.id)}
-									className={`flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2 ${provider.id === "notebooklm" ? "col-span-2" : ""}`}
+									className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-line px-3 py-2 text-left text-sm font-medium text-ink transition-colors hover:bg-surface-2 ${provider.id === "notebooklm" ? "col-span-2" : ""}`}
 								>
+									<span className={cn(
+										"inline-flex size-[22px] shrink-0 items-center justify-center",
+										provider.monochrome && "rounded-md bg-neutral-900 dark:bg-white",
+									)}>
+										<Image
+											src={`/ai-providers/${provider.id}.svg`}
+											alt=""
+											width={18}
+											height={18}
+											unoptimized
+											className={cn("size-[18px]", provider.monochrome && "invert dark:invert-0")}
+										/>
+									</span>
 									{provider.label}
 								</button>
 							))}
