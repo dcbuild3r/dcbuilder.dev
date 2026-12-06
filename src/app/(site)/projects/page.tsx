@@ -299,7 +299,7 @@ export default function Projects() {
 						))}
 						</div>
 					</div>
-					<div className="flex min-w-0 flex-[1_1_420px] items-center self-stretch">
+					<figure className="flex min-w-0 flex-[1_1_420px] flex-col justify-center self-stretch">
 						<div className="w-full overflow-hidden rounded-l-[18px] bg-white shadow-[0_40px_90px_-30px_rgba(30,28,24,.35),0_8px_24px_-12px_rgba(30,28,24,.18)]">
 							<Image
 								src={WORLD_PORTAL.image}
@@ -311,7 +311,10 @@ export default function Projects() {
 								priority
 							/>
 						</div>
-					</div>
+						<figcaption className="mt-2 text-center text-base text-[#575654] dark:text-[#b5b3ae]">
+							early designs
+						</figcaption>
+					</figure>
 				</div>
 			</section>
 
