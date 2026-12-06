@@ -10,7 +10,7 @@ import {
   SortOption,
   FilterOption,
 } from "@/types/investments";
-import { sortPortfolioInvestments } from "@/lib/portfolio-order";
+import { DEFAULT_PORTFOLIO_FILTER, DEFAULT_PORTFOLIO_SORT, getPortfolioSortSeed, sortPortfolioInvestments } from "@/lib/portfolio-order";
 import { getPortfolioJobCount, getPortfolioJobsUrl } from "@/lib/portfolio-jobs";
 import { getPortfolioNewsUrl } from "@/lib/portfolio-news";
 import { buttonClass } from "@/components/ui/Button";
@@ -30,8 +30,8 @@ export function PortfolioGrid({
   newsCounts = {},
   categories = [],
 }: PortfolioGridProps) {
-  const [sortBy, setSortBy] = useState<SortOption>("relevance");
-  const [filter, setFilter] = useState<FilterOption>("all");
+  const [sortBy, setSortBy] = useState<SortOption>(DEFAULT_PORTFOLIO_SORT);
+  const [filter, setFilter] = useState<FilterOption>(DEFAULT_PORTFOLIO_FILTER);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [query, setQuery] = useState("");
 
@@ -104,7 +104,7 @@ export function PortfolioGrid({
     () => sortPortfolioInvestments(
       filteredInvestments,
       sortBy,
-      `${filter}|${sortBy}|${selectedCategories.join(",") || "all"}`
+      getPortfolioSortSeed(filter, sortBy, selectedCategories)
     ),
     [filteredInvestments, sortBy, filter, selectedCategories]
   );

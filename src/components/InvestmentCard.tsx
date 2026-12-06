@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Investment } from "@/types/investments";
 import { isNew } from "@/lib/shuffle";
+import { PORTFOLIO_STATUS_LABELS } from "@/lib/portfolio-order";
 import { getInvestmentLogoVariants, getInvestmentTile, getInvestmentLogoClass } from "@/lib/investment-branding";
 import { Badge } from "@/components/ui/badge";
 import { GitHubIcon, WebsiteIcon, XIcon } from "@/components/ui/icons";
@@ -105,8 +106,8 @@ export function InvestmentCard({
         )}
         <div className="absolute right-3 top-2.5 flex flex-col items-end gap-1">
           {showNew && <Badge variant="outline" className="bg-surface">NEW</Badge>}
-          {isExited && <Badge variant="outline" className="bg-surface">Exited</Badge>}
-          {isDefunct && <Badge variant="warm">Ceased Operations</Badge>}
+          {isExited && <Badge variant="outline" className="bg-surface">{PORTFOLIO_STATUS_LABELS.exited}</Badge>}
+          {isDefunct && <Badge variant="warm">{PORTFOLIO_STATUS_LABELS.defunct}</Badge>}
         </div>
       </div>
 

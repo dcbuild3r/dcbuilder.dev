@@ -1,5 +1,22 @@
-import type { Investment, SortOption } from "@/types/investments";
+import type { FilterOption, Investment, SortOption } from "@/types/investments";
 import { hashString, seededRandom, shuffleArray } from "@/lib/shuffle";
+
+export const DEFAULT_PORTFOLIO_FILTER = "all";
+export const DEFAULT_PORTFOLIO_SORT = "relevance";
+
+export function getPortfolioSortSeed(
+  filter: FilterOption = DEFAULT_PORTFOLIO_FILTER,
+  sortBy: SortOption = DEFAULT_PORTFOLIO_SORT,
+  categories: string[] = [],
+) {
+  return `${filter}|${sortBy}|${categories.join(",") || "all"}`;
+}
+
+export const PORTFOLIO_STATUS_LABELS = {
+  active: "Active",
+  exited: "Exited",
+  defunct: "Ceased Operations",
+} as const;
 
 const featuredOrder = [
   "Lighter",
@@ -31,7 +48,7 @@ function compareRank(ranks: ReadonlyMap<string, number>) {
     (ranks.get(a.title) ?? 0) - (ranks.get(b.title) ?? 0);
 }
 
-function placeBeside(investments: Investment[], title: string, anchor: string, side: "before" | "after") {
+function placeBeside<T extends Investment>(investments: T[], title: string, anchor: string, side: "before" | "after") {
   const index = investments.findIndex((investment) => investment.title === title);
   const anchorIndex = investments.findIndex((investment) => investment.title === anchor);
   if (index === -1 || anchorIndex === -1) return;
@@ -42,11 +59,11 @@ function placeBeside(investments: Investment[], title: string, anchor: string, s
 }
 
 // Status groups take precedence over every user-selected sort.
-export function sortPortfolioInvestments(
-  investments: Investment[],
+export function sortPortfolioInvestments<T extends Investment>(
+  investments: T[],
   sortBy: SortOption,
   seedBase: string
-): Investment[] {
+): T[] {
   const active = investments.filter(
     (i) => i.status !== "exited" && i.status !== "defunct"
   );
@@ -73,7 +90,7 @@ export function sortPortfolioInvestments(
   const nonFeatured = active.filter((i) => !i.featured);
 
   // Shuffle featured investments of the same tier before applying the featured order.
-  const featuredTierGroups: Record<number, Investment[]> = {};
+  const featuredTierGroups: Record<number, T[]> = {};
   featured.forEach((inv) => {
     if (!featuredTierGroups[inv.tier]) featuredTierGroups[inv.tier] = [];
     featuredTierGroups[inv.tier].push(inv);
@@ -91,7 +108,7 @@ export function sortPortfolioInvestments(
   const relevanceFeatured = shuffledFeatured.sort(compareRank(featuredRanks));
 
   // Group non-featured by tier and shuffle each group
-  const tierGroups: Record<number, Investment[]> = {};
+  const tierGroups: Record<number, T[]> = {};
   nonFeatured.forEach((inv) => {
     if (!tierGroups[inv.tier]) tierGroups[inv.tier] = [];
     tierGroups[inv.tier].push(inv);
