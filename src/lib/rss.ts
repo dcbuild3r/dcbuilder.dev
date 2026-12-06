@@ -3,19 +3,19 @@ import type { Job } from "@/data/jobs";
 import rssImageReplacements from "@/data/rss-image-replacements.json";
 import type { AggregatedNewsItem } from "@/lib/news";
 import { getNormalizedLogoSrc } from "@/lib/news-images";
-import { RSS_FEEDS, SITE_URL, type RssFeed } from "@/lib/site";
+import { RSS_FEEDS, SITE_URL, type MainRssFeed, type RssFeed } from "@/lib/site";
 
 const ITEMS_PER_SECTION = 25;
 const FEED_ICON_PATH = "/rss-images/dcbuilder-feed-v1.png";
 const FEED_ICON_SIZE = 144;
 const imageReplacements: Readonly<Record<string, string>> = rssImageReplacements;
 
-interface FeedItem {
+export interface FeedItem {
   id: string;
-  category: "News" | "Jobs" | "Candidates";
+  category: (typeof RSS_FEEDS)[Exclude<RssFeed, "all">]["label"];
   title: string;
   url: string;
-  date: number | undefined;
+  date?: number;
   description?: string;
   image?: string;
 }
@@ -36,7 +36,7 @@ function escapeXml(value: string) {
     .replace(/[&<>"']/g, (character) => entities[character]);
 }
 
-function timestamp(date?: string | Date) {
+export function rssTimestamp(date?: string | Date) {
   const time = date ? new Date(date).getTime() : NaN;
   return Number.isFinite(time) ? time : undefined;
 }
@@ -45,7 +45,7 @@ function latestFirst(a: FeedItem, b: FeedItem) {
   return (b.date ?? -Infinity) - (a.date ?? -Infinity) || a.id.localeCompare(b.id);
 }
 
-function webUrl(href: string) {
+function rssWebUrl(href: string) {
   if (!href.trim()) return null;
   try {
     const url = new URL(href, SITE_URL);
@@ -57,12 +57,12 @@ function webUrl(href: string) {
   }
 }
 
-function imageUrl(...sources: Array<string | null | undefined>) {
+export function rssImageUrl(...sources: Array<string | null | undefined>) {
   for (const source of sources) {
     if (!source) continue;
     const href = getNormalizedLogoSrc(source);
     if (!/^(https?:\/\/|\/)/i.test(href)) continue;
-    const url = webUrl(href);
+    const url = rssWebUrl(href);
     if (url) {
       const replacement = imageReplacements[url];
       return replacement ? SITE_URL + replacement : url;
@@ -70,18 +70,18 @@ function imageUrl(...sources: Array<string | null | undefined>) {
   }
 }
 
-export function renderRssFeed(feed: RssFeed, news: AggregatedNewsItem[], jobs: Job[], candidates: Candidate[]) {
+export function renderRssFeed(feed: MainRssFeed, news: AggregatedNewsItem[], jobs: Job[], candidates: Candidate[]) {
   const newsItems = news.flatMap<FeedItem>((item) => {
-    const url = webUrl(item.url);
+    const url = rssWebUrl(item.url);
     if (!url) return [];
     return [{
       id: `news-${item.type}-${item.id}`,
       category: "News",
       title: item.title,
       url,
-      date: timestamp(item.postedAt) ?? timestamp(item.date),
+      date: rssTimestamp(item.postedAt) ?? rssTimestamp(item.date),
       description: item.description,
-      image: imageUrl(item.image, item.sourceImage, item.companyLogo, item.portfolioCompany?.logo),
+      image: rssImageUrl(item.image, item.sourceImage, item.companyLogo, item.portfolioCompany?.logo),
     }];
   });
   const jobItems = jobs.map<FeedItem>((job) => ({
@@ -89,9 +89,9 @@ export function renderRssFeed(feed: RssFeed, news: AggregatedNewsItem[], jobs: J
     category: "Jobs",
     title: `${job.title} at ${job.company.name}`,
     url: `${SITE_URL}/jobs?job=${encodeURIComponent(job.id)}`,
-    date: timestamp(job.createdAt),
+    date: rssTimestamp(job.createdAt),
     description: job.location || (job.remote ? "Remote" : undefined),
-    image: imageUrl(job.company.logo),
+    image: rssImageUrl(job.company.logo),
   }));
   const candidateItems = candidates
     .filter((candidate) => candidate.visibility === "public" && candidate.availability !== "not-looking")
@@ -100,9 +100,9 @@ export function renderRssFeed(feed: RssFeed, news: AggregatedNewsItem[], jobs: J
       category: "Candidates",
       title: candidate.title ? `${candidate.name} · ${candidate.title}` : candidate.name,
       url: `${SITE_URL}/candidates?candidate=${encodeURIComponent(candidate.id)}`,
-      date: timestamp(candidate.createdAt),
+      date: rssTimestamp(candidate.createdAt),
       description: candidate.location,
-      image: imageUrl(candidate.profileImage),
+      image: rssImageUrl(candidate.profileImage),
     }));
 
   const sections = { news: newsItems, jobs: jobItems, candidates: candidateItems };
@@ -112,7 +112,11 @@ export function renderRssFeed(feed: RssFeed, news: AggregatedNewsItem[], jobs: J
   if (feed === "candidates") {
     selectedItems.sort(latestFirst).splice(ITEMS_PER_SECTION);
   }
-  const items = selectedItems
+  return renderRssChannel(feed, selectedItems);
+}
+
+export function renderRssChannel(feed: RssFeed, entries: FeedItem[]) {
+  const items = [...entries]
     .sort(latestFirst)
     .map((item) => {
       const image = item.image ? escapeXml(item.image) : undefined;

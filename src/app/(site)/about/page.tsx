@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { db, affiliations as affiliationsTable } from "@/db";
-import { cachePublicData } from "@/lib/public-cache";
+import { getAffiliationLogo, getPublicAffiliations } from "@/lib/affiliations";
 import { withDataFallback } from "@/lib/resilient-data";
 import { R2_PUBLIC_URL } from "@/services/r2";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -99,18 +98,12 @@ const LEVEL_CLASS = [
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LIGHT_TILE = ["Tools For Humanity", "Moralis", "Octet"];
 
-async function getAffiliations() {
-	const affiliations = await db.select().from(affiliationsTable);
-	return sortAffiliations(affiliations);
-}
-
-const getPublicAffiliations = cachePublicData(["affiliations"], getAffiliations, ["affiliations"]);
-
 export default async function About() {
-	const [affiliations, contributions] = await Promise.all([
+	const [affiliationRows, contributions] = await Promise.all([
     withDataFallback("about.affiliations", getPublicAffiliations(), []),
     withDataFallback("about.contributions", getContributions(), []),
   ]);
+	const affiliations = sortAffiliations(affiliationRows);
 	// Pad the first week so rows line up Sun..Sat.
 	const cells: (Contribution | null)[] = contributions.length
 		? [...Array<null>(new Date(`${contributions[0].date}T00:00:00Z`).getUTCDay()).fill(null), ...contributions]
@@ -237,13 +230,14 @@ export default async function About() {
 						const duration = formatAffiliationDuration(affiliation.dateBegin, affiliation.dateEnd);
 						const active = isActive(affiliation.dateEnd);
 						const devpill = affiliation.title.toLowerCase() === "devpill.me";
-						const logo = devpill ? "/logos/devpill-light.png" : affiliation.logo;
+						const logo = getAffiliationLogo(affiliation.title, affiliation.logo);
 						const lightTile = LIGHT_TILE.includes(affiliation.title);
 						const dot = active ? "bg-green-600 shadow-[0_0_0_1px_#16a34a]" : "bg-neutral-400 shadow-[0_0_0_1px_#a3a3a3]";
 
 						return (
 							<article
 								key={affiliation.title}
+								id={`affiliation-${affiliation.id}`}
 								className="relative block py-5 pl-8 min-[641px]:grid min-[641px]:grid-cols-[132px_48px_minmax(0,1fr)] min-[641px]:items-start min-[641px]:pl-0"
 							>
 								<span className="block whitespace-pre-line pb-1.5 pt-0 font-mono text-xs leading-[1.6] text-muted min-[641px]:pb-0 min-[641px]:pt-1.5 min-[641px]:text-right">
