@@ -9,12 +9,13 @@ import {
 	buildArticleMarkdownUrl,
 	type AIProvider,
 } from "@/lib/article-ai-context";
+import { cn } from "@/lib/utils";
 
-const providers: Array<{ id: AIProvider; label: string; invertDark?: boolean }> = [
-	{ id: "chatgpt", label: "ChatGPT" },
+const providers: Array<{ id: AIProvider; label: string; iconClassName?: string }> = [
+	{ id: "chatgpt", label: "ChatGPT", iconClassName: "rounded-sm dark:bg-white dark:ring-2 dark:ring-white" },
 	{ id: "claude", label: "Claude" },
 	{ id: "gemini", label: "Gemini" },
-	{ id: "grok", label: "Grok", invertDark: true },
+	{ id: "grok", label: "Grok", iconClassName: "dark:invert" },
 	{ id: "notebooklm", label: "NotebookLM" },
 ];
 
@@ -203,7 +204,7 @@ export function ArticleAIContext({ title }: ArticleAIContextProps) {
 										width={18}
 										height={18}
 										unoptimized
-										className={`size-[18px] shrink-0 ${provider.invertDark ? "dark:invert" : ""}`}
+										className={cn("size-[18px] shrink-0", provider.iconClassName)}
 									/>
 									{provider.label}
 								</button>
