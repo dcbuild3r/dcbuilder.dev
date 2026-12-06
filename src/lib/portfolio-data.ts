@@ -2,27 +2,29 @@ import { db, investments as investmentsTable, jobs as jobsTable, investmentCateg
 import { desc, asc, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
-export const getInvestments = unstable_cache(
-  async () => {
-    const data = await db
-      .select()
-      .from(investmentsTable)
-      // The relevance sort shuffles tied rows from this shared input order.
-      .orderBy(
-        asc(investmentsTable.tier),
-        desc(investmentsTable.featured),
-        asc(investmentsTable.createdAt),
-        asc(investmentsTable.id),
-      );
+export async function getInvestmentsFromDB() {
+  const data = await db
+    .select()
+    .from(investmentsTable)
+    // The relevance sort shuffles tied rows from this shared input order.
+    .orderBy(
+      asc(investmentsTable.tier),
+      desc(investmentsTable.featured),
+      asc(investmentsTable.createdAt),
+      asc(investmentsTable.id),
+    );
 
-    // Map to expected format with tier as number
-    return data.map(inv => ({
-      ...inv,
-      tier: (parseInt(inv.tier || "2") || 2) as 1 | 2 | 3 | 4,
-      featured: inv.featured ?? false,
-      categories: inv.categories ?? [],
-    }));
-  },
+  // Map to expected format with tier as number
+  return data.map(inv => ({
+    ...inv,
+    tier: (parseInt(inv.tier || "2") || 2) as 1 | 2 | 3 | 4,
+    featured: inv.featured ?? false,
+    categories: inv.categories ?? [],
+  }));
+}
+
+export const getInvestments = unstable_cache(
+  getInvestmentsFromDB,
   ["investments"],
   { revalidate: 300, tags: ["investments"] }
 );

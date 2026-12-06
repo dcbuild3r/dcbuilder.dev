@@ -980,10 +980,14 @@ export function getAllNews(options: GetAllNewsOptions = {}) {
   return loadNews(options, false);
 }
 
-// Reject failed reads so revalidation keeps the last successful feed.
+// Reject failed reads so callers can distinguish an unavailable source from an empty one.
+export function getAllNewsOrThrow(options: GetAllNewsOptions = {}) {
+  return loadNews(options, true);
+}
+
 export const getPublicAllNews = cachePublicData(
   ["news-feed"],
-  (options: GetAllNewsOptions = {}) => loadNews(options, true),
+  getAllNewsOrThrow,
   ["news", "investments", "jobs", "blog"],
 );
 

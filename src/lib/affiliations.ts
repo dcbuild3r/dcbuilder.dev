@@ -1,9 +1,13 @@
 import { db, affiliations } from "@/db";
 import { cachePublicData } from "@/lib/public-cache";
 
+export async function getAffiliationsFromDB() {
+  return db.select().from(affiliations);
+}
+
 export const getPublicAffiliations = cachePublicData(
   ["affiliations"],
-  async () => db.select().from(affiliations),
+  getAffiliationsFromDB,
   ["affiliations"],
 );
 

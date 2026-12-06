@@ -3,7 +3,7 @@ import { load } from "cheerio";
 import { pageMetadata } from "@/lib/seo";
 import { RSS_FEEDS, SITE_URL } from "@/lib/site";
 
-const getPublicAffiliations = mock(async () => [
+const getAffiliationsFromDB = mock(async () => [
   {
     id: "example",
     title: "Example Foundation",
@@ -15,7 +15,7 @@ const getPublicAffiliations = mock(async () => [
     createdAt: new Date("2024-01-15T00:00:00Z"),
   },
 ]);
-const getPublicAllPosts = mock(async () => [
+const getAllPosts = mock(async () => [
   {
     slug: "example-article",
     title: "Example article",
@@ -36,18 +36,18 @@ const investment = {
   tier: 2 as const,
   status: null as string | null,
 };
-const getInvestments = mock(async () => [investment]);
+const getInvestmentsFromDB = mock(async () => [investment]);
 
 mock.module("@/lib/affiliations", () => ({
-  getPublicAffiliations,
+  getAffiliationsFromDB,
   getAffiliationLogo: (_title: string, logo: string | null) => logo,
 }));
-mock.module("@/lib/blog", () => ({ getPublicAllPosts }));
-mock.module("@/lib/portfolio-data", () => ({ getInvestments }));
-mock.module("@/lib/news", () => ({ getPublicAllNews: mock(async () => []) }));
+mock.module("@/lib/blog", () => ({ getAllPosts }));
+mock.module("@/lib/portfolio-data", () => ({ getInvestmentsFromDB }));
+mock.module("@/lib/news", () => ({ getAllNewsOrThrow: mock(async () => []) }));
 mock.module("@/lib/data", () => ({
-  getPublicJobsFromDB: mock(async () => []),
-  getPublicCandidatesFromDB: mock(async () => []),
+  getJobsFromDB: mock(async () => []),
+  getCandidatesFromDB: mock(async () => []),
 }));
 
 const { GET: about } = await import("@/app/(site)/about/rss.xml/route");
@@ -62,6 +62,7 @@ test.each(["about", "blog", "projects", "portfolio"] as const)("%s feed is brand
   const channel = RSS_FEEDS[section];
 
   expect(res.headers.get("content-type")).toContain("application/rss+xml");
+  expect(res.headers.get("cache-control")).toBe("no-store");
   expect($("channel > title").text()).toBe(channel.title);
   expect($("channel > atom\\:link").attr("href")).toBe(SITE_URL + channel.path);
   expect($("channel > image > url").text()).toBe(SITE_URL + "/rss-images/dcbuilder-feed-v1.png");
@@ -109,7 +110,7 @@ test("portfolio lists the site's groups and editorial order ahead of publication
     { title: "Mode", status: "exited", featured: false },
     { title: "Lighter", status: "active", featured: true },
   ];
-  getInvestments.mockResolvedValueOnce(rows.map((row, i) => ({
+  getInvestmentsFromDB.mockResolvedValueOnce(rows.map((row, i) => ({
     ...investment,
     ...row,
     id: row.title.toLowerCase(),
@@ -132,7 +133,7 @@ test("portfolio lists the site's groups and editorial order ahead of publication
 });
 
 test("a database failure returns an uncached 503 on the affected feed only", async () => {
-  getInvestments.mockRejectedValueOnce(new Error("Database unavailable"));
+  getInvestmentsFromDB.mockRejectedValueOnce(new Error("Database unavailable"));
   const res = await portfolio();
   expect(res.status).toBe(503);
   expect(res.headers.get("cache-control")).toBe("no-store");
