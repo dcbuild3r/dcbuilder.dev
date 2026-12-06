@@ -46,7 +46,12 @@ const loadItems: Record<SiteFeed, () => Promise<FeedItem[]>> = {
   })),
   portfolio: async () => {
     const investments = await getInvestmentsFromDB();
-    return sortPortfolioInvestments(investments, DEFAULT_PORTFOLIO_SORT, getPortfolioSortSeed()).map((investment) => {
+    const newestCreation = investments.reduce(
+      (latest, investment) => Math.max(latest, rssTimestamp(investment.createdAt) ?? 0),
+      0,
+    );
+    const ordered = sortPortfolioInvestments(investments, DEFAULT_PORTFOLIO_SORT, getPortfolioSortSeed());
+    return ordered.map((investment, index) => {
       const { status } = investment;
       const statusLabel = PORTFOLIO_STATUS_LABELS[status === "exited" || status === "defunct" ? status : "active"];
       const additionalCategories = investment.featured ? [statusLabel, "Featured"] : [statusLabel];
@@ -56,7 +61,9 @@ const loadItems: Record<SiteFeed, () => Promise<FeedItem[]>> = {
         additionalCategories,
         title: investment.title,
         url: `${SITE_URL}/portfolio#investment-${encodeURIComponent(investment.id)}`,
-        date: rssTimestamp(investment.createdAt),
+        // Date-sorting readers need a distinct RSS publication time for each site position.
+        date: newestCreation - index * 1000,
+        dateCreated: rssTimestamp(investment.createdAt),
         description: [additionalCategories.join(" · "), investment.description].filter(Boolean).join("\n\n"),
         image: rssImageUrl(getInvestmentLogoVariants(investment.title, investment.logo)?.light),
       };
