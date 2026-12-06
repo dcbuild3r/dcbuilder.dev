@@ -60,6 +60,7 @@ export function InvestmentCard({
 
   return (
     <article
+			id={`investment-${investment.id}`}
       data-testid="investment-card"
       className="flex flex-col overflow-hidden rounded-[20px] border border-line bg-surface"
     >

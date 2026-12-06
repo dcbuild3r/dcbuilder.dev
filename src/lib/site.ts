@@ -5,10 +5,6 @@ export const SITE_DESCRIPTION =
 	"Research, Engineering, Angel Investing in cryptography, distributed systems, and AI";
 export const TWITTER_HANDLE = "@dcbuilder";
 export const MCP_URL = "https://mcp.dcbuilder.dev/mcp";
-export const RSS_SECTIONS = ["news", "jobs", "candidates"] as const;
-export type RssSection = (typeof RSS_SECTIONS)[number];
-export type RssFeed = "all" | RssSection;
-
 export const RSS_FEEDS = {
   all: {
     path: "/rss.xml",
@@ -38,4 +34,35 @@ export const RSS_FEEDS = {
     title: "dcbuilder.dev Candidates",
     description: "Active public candidate profiles from dcbuilder.dev.",
   },
+  about: {
+    path: "/about/rss.xml",
+    page: "/about",
+    label: "Affiliations",
+    title: "dcbuilder.dev Affiliations",
+    description: "Current and past affiliations from dcbuilder.dev.",
+  },
+  blog: {
+    path: "/blog/rss.xml",
+    page: "/blog",
+    label: "Blog",
+    title: "dcbuilder.dev Blog",
+    description: "Published articles from the dcbuilder.dev blog.",
+  },
+  projects: {
+    path: "/projects/rss.xml",
+    page: "/projects",
+    label: "Projects",
+    title: "dcbuilder.dev Projects",
+    description: "Open-source identity and cryptography infrastructure and sovereign agentic software projects.",
+  },
+  portfolio: {
+    path: "/portfolio/rss.xml",
+    page: "/portfolio",
+    label: "Portfolio",
+    title: "dcbuilder.dev Portfolio",
+    description: "Angel investments in cryptography, infrastructure, and AI.",
+  },
 } as const;
+
+export type RssFeed = keyof typeof RSS_FEEDS;
+export type MainRssFeed = "all" | "news" | "jobs" | "candidates";

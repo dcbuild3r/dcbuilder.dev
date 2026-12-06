@@ -4,6 +4,7 @@ import { GitHubIcon } from "@/components/ui/icons";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+import { CENTAUR, EPICENTER, PORTAL, WORLD_PORTAL, WORLD_REPOS } from "@/data/projects";
 
 const interTight = Inter_Tight({ subsets: ["latin"], weight: ["500"], display: "swap" });
 
@@ -161,70 +162,6 @@ const tagClass = (name: string) => {
 	return TAG_PALETTE[h % TAG_PALETTE.length];
 };
 
-type Repo = {
-	repo: string;
-	title: string;
-	url: string;
-	description: string;
-	tags: string[];
-	site?: string;
-	logo?: string;
-};
-
-const WORLD_REPOS: Repo[] = [
-	{
-		repo: "worldcoin/world-id-protocol",
-		title: "World ID Protocol",
-		site: "https://docs.world.org",
-		tags: ["Rust", "Circom", "Solidity"],
-		url: "https://github.com/worldcoin/world-id-protocol",
-		description:
-			"Core protocol for anonymous proof of human at global scale: circuits, World Chain contracts, Rust crates, and the gateway, indexer and OPRF node behind World ID 4.0.",
-	},
-	{
-		repo: "worldfnd/provekit",
-		title: "ProveKit",
-		site: "https://provekit.org",
-		logo: "/projects/provekit.svg",
-		tags: ["Rust", "Noir", "ZK"],
-		url: "https://github.com/worldfnd/provekit",
-		description:
-			"Client-side zero-knowledge proving. Noir to R1CS, proved with a Spartan-based protocol over WHIR, with FFI bindings for mobile.",
-	},
-	{
-		repo: "worldcoin/mobile-bench-rs",
-		title: "mobench",
-		site: "https://mobench.org",
-		tags: ["Rust", "Mobile", "WASM"],
-		url: "https://github.com/worldcoin/mobile-bench-rs",
-		description:
-			"Benchmark Rust on real phones and in browsers. Android, iOS and WASM, locally or on BrowserStack, with flamegraphs and CI regression checks.",
-	},
-	{
-		repo: "worldcoin/semaphore-mtb",
-		title: "Semaphore MTB",
-		tags: ["Go", "gnark", "Lean"],
-		url: "https://github.com/worldcoin/semaphore-mtb",
-		description:
-			"Batches Semaphore Merkle tree updates into one transaction, with a gnark SNARK proving the batch is correct and circuits transpiled to Lean.",
-	},
-	{
-		repo: "worldcoin/semaphore-rs",
-		title: "semaphore-rs",
-		tags: ["Rust", "Groth16", "ZK"],
-		url: "https://github.com/worldcoin/semaphore-rs",
-		description:
-			"Rust toolkit for Semaphore with identity commitments, Poseidon Merkle trees, and Groth16 proof generation and verification.",
-	},
-	{
-		repo: "dcbuild3r/ptau-deserializer",
-		title: "ptau-deserializer",
-		tags: ["Go", "gnark", "Groth16"],
-		url: "https://github.com/dcbuild3r/ptau-deserializer",
-		description: "Converts .ptau Powers of Tau files into gnark trusted setup objects, so Groth16 BN254 ceremonies done for snarkjs can be reused in gnark.",
-	},
-];
-
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 const sectionKicker =
 	"mb-3 flex items-center gap-3 font-mono text-[15px] font-medium uppercase tracking-[0.14em] text-[#2c2c2c] dark:text-body";
@@ -323,13 +260,11 @@ export default function Projects() {
 								"text-[clamp(2.5rem,5vw,4rem)] font-medium leading-[0.98] tracking-[-0.035em]",
 							)}
 						>
-							World Portal
+							{WORLD_PORTAL.title}
 						</h2>
 						<p className="max-w-[520px] text-[19px] leading-[1.45]">An ontology engine for the World Foundation.</p>
 						<p className="max-w-[520px] text-[15px] leading-[1.55] text-[#575654] dark:text-[#b5b3ae]">
-							A sovereign engine to power the operations of the World Foundation: an ontology with custom connectors,
-							agents, workflows, UI pages, access control and auditability. Planning to open source the engine once
-							it’s battle-tested in the real world.
+							{WORLD_PORTAL.description}
 						</p>
 						<ul className="flex flex-wrap gap-2">
 							{WORLD_PORTAL_FEATURES.map((feature) => (
@@ -367,7 +302,7 @@ export default function Projects() {
 					<div className="flex min-w-0 flex-[1_1_420px] items-center self-stretch">
 						<div className="w-full overflow-hidden rounded-l-[18px] bg-white shadow-[0_40px_90px_-30px_rgba(30,28,24,.35),0_8px_24px_-12px_rgba(30,28,24,.18)]">
 							<Image
-								src="/projects/world-portal.jpg"
+								src={WORLD_PORTAL.image}
 								alt="World Portal home screen"
 								width={2640}
 								height={2064}
@@ -394,21 +329,21 @@ export default function Projects() {
 				/>
 				<div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">
 					<ProductCard
-						domain="portal.convergencelabs.xyz"
-						name="Portal"
+						domain={PORTAL.domain}
+						name={PORTAL.title}
 						mark={<PortalMark />}
 						dot=""
-						lead="The context layer for your life. People, plans, notes, habits, health and money in one connected database, on your own computer."
-						body="Everything connects: a note about someone shows up on their page, and you can build your own views from what you already track. Bring your AI assistants in with only the access you give them, and they check with you before changing anything."
+						lead={PORTAL.lead}
+						body={PORTAL.description}
 					/>
 					<ProductCard
-						domain="epicenter.convergencelabs.xyz"
-						name="Epicenter"
+						domain={EPICENTER.domain}
+						name={EPICENTER.title}
 						mark={<EpicenterMark />}
 						dot="ml-[2px] rounded-full"
 						lead={
 							<>
-								All your chats in one self-hosted inbox.{" "}
+								{EPICENTER.lead}{" "}
 								{CHANNELS.map((c, i) => (
 									<span key={c.name}>
 										<span className={cn("inline-flex items-center gap-[5px] whitespace-nowrap font-semibold", c.color)}>
@@ -432,7 +367,7 @@ export default function Projects() {
 								, with full history, on your own server.
 							</>
 						}
-						body="Unified contacts, access control for the embedded Epicenter Agent (powered by nanocode) and any other external agents you use. The messaging layer of Portal."
+						body={EPICENTER.description}
 					/>
 				</div>
 			</section>
@@ -490,16 +425,16 @@ export default function Projects() {
 				<Eyebrow className="mb-4">Also contributing to</Eyebrow>
 				<div className="flex flex-wrap gap-4">
 					<a
-						href="https://github.com/paradigmxyz/centaur"
+						href={CENTAUR.url}
 						{...external}
 						className="flex min-w-0 flex-[0_1_auto] items-center justify-between gap-4 rounded-[20px] border border-line bg-surface px-6 py-5 hover:border-line-strong"
 					>
 						<span className="flex min-w-0 items-center gap-3.5">
-							<Image src="/projects/centaur.svg" alt="" width={44} height={44} unoptimized className="size-11 shrink-0 dark:invert" />
+							<Image src={CENTAUR.image} alt="" width={44} height={44} unoptimized className="size-11 shrink-0 dark:invert" />
 							<span className="flex min-w-0 flex-col gap-1">
-								<span className="font-mono text-[12.5px] text-muted">paradigmxyz/centaur</span>
+								<span className="font-mono text-[12.5px] text-muted">{CENTAUR.repo}</span>
 								<span className="text-base font-semibold tracking-[-0.01em] text-ink sm:whitespace-nowrap">
-									Multiplayer, self-hosted, secure agents
+									{CENTAUR.description}
 								</span>
 							</span>
 						</span>

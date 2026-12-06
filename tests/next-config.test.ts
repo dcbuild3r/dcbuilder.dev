@@ -66,9 +66,11 @@ describe("production response hardening", () => {
   });
 
   test("does not cache portfolio data failures", async () => {
-    const rules = await nextConfig.headers?.();
-    for (const source of ["/portfolio", "/portfolio/:path*"]) {
-      const headers = new Map(rules?.find(rule => rule.source === source)?.headers.map(h => [h.key, h.value]));
+    for (const pathname of ["/portfolio", "/portfolio/example"]) {
+      const { headers } = await unstable_getResponseFromNextConfig({
+        url: `https://dcbuilder.dev${pathname}`,
+        nextConfig,
+      });
       expect(headers.get("Cache-Control")).toBe("private, no-store");
       expect(headers.get("Vercel-CDN-Cache-Control")).toBe("no-store");
     }
@@ -84,7 +86,7 @@ describe("production response hardening", () => {
     expect(headers.get("Vercel-CDN-Cache-Control")).toBe("no-store");
   });
 
-  test.each(["news", "jobs", "candidates"])("leaves %s RSS caching to the route handler", async (section) => {
+  test.each(["news", "jobs", "candidates", "about", "blog", "projects", "portfolio"])("leaves %s RSS caching to the route handler", async (section) => {
     const { headers } = await unstable_getResponseFromNextConfig({
       url: `https://dcbuilder.dev/${section}/rss.xml`,
       nextConfig,

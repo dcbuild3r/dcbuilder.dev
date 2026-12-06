@@ -70,11 +70,13 @@ export function SiteFooter() {
 					</div>
 					<div className="flex flex-col">
 						<span className={headingClass}>RSS feeds</span>
-						{Object.values(RSS_FEEDS).map((feed) => (
-							<a key={feed.path} href={feed.path} className={linkClass} aria-label={`${feed.label} RSS feed`}>
-								{feed.label}
-							</a>
-						))}
+						<div className="grid grid-cols-2 gap-x-6">
+							{Object.values(RSS_FEEDS).map((feed) => (
+								<a key={feed.path} href={feed.path} className={linkClass} aria-label={`${feed.label} RSS feed`}>
+									{feed.label}
+								</a>
+							))}
+						</div>
 					</div>
 				</nav>
 			</div>

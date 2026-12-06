@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { RSS_FEEDS, RSS_SECTIONS, SITE_DESCRIPTION, SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/site";
+import { RSS_FEEDS, SITE_DESCRIPTION, SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/site";
 
 const SOCIAL_IMAGE_PATHS = new Set(["/", "/about", "/blog", "/candidates", "/jobs", "/news", "/portfolio", "/projects"]);
 
@@ -25,8 +25,8 @@ export function pageMetadata({
 	const url = `${SITE_URL}${path === "/" ? "" : path}`;
 	const images = SOCIAL_IMAGE_PATHS.has(path) ? [`${url}/opengraph-image`] : undefined;
 	const [, sectionName] = path.split(/[/?]/, 2);
-	const section = RSS_SECTIONS.find((section) => section === sectionName);
-	const feeds = section ? [RSS_FEEDS[section], RSS_FEEDS.all] : [RSS_FEEDS.all];
+	const section = Object.values(RSS_FEEDS).find((feed) => feed.page === `/${sectionName}`);
+	const feeds = section ? [section, RSS_FEEDS.all] : [RSS_FEEDS.all];
 	return {
 		title,
 		description,
