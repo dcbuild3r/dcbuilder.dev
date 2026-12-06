@@ -7,6 +7,7 @@ import { withDataFallback } from "@/lib/resilient-data";
 import { R2_PUBLIC_URL } from "@/services/r2";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { mdxComponents } from "@/components/MDXComponents";
+import { ArticleImageViewer } from "@/components/ArticleImageViewer";
 import { ArticleAIContext } from "@/components/ArticleAIContext";
 import remarkGfm from "remark-gfm";
 import { SITE_URL } from "@/lib/site";
@@ -105,16 +106,18 @@ export default async function BlogPostPage({ params }: Props) {
 				</div>
 			</header>
 
-			<div className="prose-custom mt-6">
-				<MDXRemote
-					source={post.content}
-					components={mdxComponents}
-					options={{
-						blockJS: true,
-						mdxOptions: { remarkPlugins: [remarkGfm] },
-					}}
-				/>
-			</div>
+			<ArticleImageViewer>
+				<div className="prose-custom mt-6">
+					<MDXRemote
+						source={post.content}
+						components={mdxComponents}
+						options={{
+							blockJS: true,
+							mdxOptions: { remarkPlugins: [remarkGfm] },
+						}}
+					/>
+				</div>
+			</ArticleImageViewer>
 
 			<footer className="mt-16 flex flex-wrap gap-4 pt-8">
 				{nextPost && (
