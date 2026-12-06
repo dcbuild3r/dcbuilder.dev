@@ -11,11 +11,11 @@ import {
 } from "@/lib/article-ai-context";
 import { cn } from "@/lib/utils";
 
-const providers: Array<{ id: AIProvider; label: string; iconClassName?: string }> = [
-	{ id: "chatgpt", label: "ChatGPT", iconClassName: "rounded-sm dark:bg-white dark:ring-2 dark:ring-white" },
+const providers: Array<{ id: AIProvider; label: string; monochrome?: boolean }> = [
+	{ id: "chatgpt", label: "ChatGPT", monochrome: true },
 	{ id: "claude", label: "Claude" },
 	{ id: "gemini", label: "Gemini" },
-	{ id: "grok", label: "Grok", iconClassName: "dark:invert" },
+	{ id: "grok", label: "Grok", monochrome: true },
 	{ id: "notebooklm", label: "NotebookLM" },
 ];
 
@@ -198,14 +198,19 @@ export function ArticleAIContext({ title }: ArticleAIContextProps) {
 									onClick={() => openProvider(provider.id)}
 									className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-line px-3 py-2 text-left text-sm font-medium text-ink transition-colors hover:bg-surface-2 ${provider.id === "notebooklm" ? "col-span-2" : ""}`}
 								>
-									<Image
-										src={`/ai-providers/${provider.id}.svg`}
-										alt=""
-										width={18}
-										height={18}
-										unoptimized
-										className={cn("size-[18px] shrink-0", provider.iconClassName)}
-									/>
+									<span className={cn(
+										"inline-flex size-[22px] shrink-0 items-center justify-center",
+										provider.monochrome && "rounded-md bg-neutral-900 dark:bg-white",
+									)}>
+										<Image
+											src={`/ai-providers/${provider.id}.svg`}
+											alt=""
+											width={18}
+											height={18}
+											unoptimized
+											className={cn("size-[18px]", provider.monochrome && "invert dark:invert-0")}
+										/>
+									</span>
 									{provider.label}
 								</button>
 							))}
