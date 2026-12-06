@@ -17,6 +17,7 @@ export interface FeedItem {
   title: string;
   url: string;
   date?: number;
+  dateCreated?: number;
   description?: string;
   image?: string;
 }
@@ -128,7 +129,7 @@ export function renderRssChannel(feed: RssFeed, entries: FeedItem[]) {
       <title>${escapeXml(item.title)}</title>
       <link>${escapeXml(item.url)}</link>
       <guid isPermaLink="false">${escapeXml(`${SITE_URL}/#rss-${encodeURIComponent(item.id)}`)}</guid>
-      ${categories}${item.date !== undefined ? `\n      <pubDate>${new Date(item.date).toUTCString()}</pubDate>` : ""}${item.description ? `\n      <description>${escapeXml(escapeXml(item.description))}</description>` : ""}
+      ${categories}${item.date !== undefined ? `\n      <pubDate>${new Date(item.date).toUTCString()}</pubDate>` : ""}${item.dateCreated !== undefined ? `\n      <dcterms:created>${new Date(item.dateCreated).toISOString()}</dcterms:created>` : ""}${item.description ? `\n      <description>${escapeXml(escapeXml(item.description))}</description>` : ""}
 ${image ? `      <media:content url="${image}" medium="image" />
       <media:thumbnail url="${image}" />
 ` : ""}    </item>`;
@@ -138,7 +139,7 @@ ${image ? `      <media:content url="${image}" medium="image" />
   const channelTitle = escapeXml(channel.title);
   const channelLink = escapeXml(SITE_URL + channel.page);
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"${feed === "portfolio" ? ' xmlns:dcterms="http://purl.org/dc/terms/"' : ""}>
   <channel>
     <title>${channelTitle}</title>
     <link>${channelLink}</link>

@@ -100,7 +100,7 @@ test("portfolio links to the original investment card regardless of website URL"
   expect($("item > link").text()).toBe(SITE_URL + "/portfolio#investment-example-investment");
 });
 
-test("portfolio lists the site's groups and editorial order ahead of publication date", async () => {
+test("portfolio keeps the site's groups and editorial order in date-sorting readers", async () => {
   const rows = [
     { title: "Knox", status: "defunct", featured: true },
     { title: "Inco", status: "active", featured: false },
@@ -124,7 +124,10 @@ test("portfolio lists the site's groups and editorial order ahead of publication
   expect(titles.slice(1, firstExited).sort()).toEqual(["Clique", "Inco", "Pragma"]);
   expect(titles.indexOf("Pragma")).toBe(titles.indexOf("Inco") - 1);
   expect(titles.slice(firstExited)).toEqual(["Mode", "Eclipse", "Knox"]);
-  expect(items.first().find("pubDate").text()).toBe("Mon, 30 Nov 2026 00:00:00 GMT");
+  const publicationTimes = items.map((_, item) => Date.parse($(item).find("pubDate").text())).get();
+  expect(publicationTimes).toEqual(rows.map((_, index) => Date.UTC(2026, 11, 6) - index * 1000));
+  expect(items.first().find("dcterms\\:created").text()).toBe("2026-11-30T00:00:00.000Z");
+  expect(items.last().find("dcterms\\:created").text()).toBe("2026-12-06T00:00:00.000Z");
   expect(items.first().find("guid").text()).toBe(SITE_URL + "/#rss-investment-lighter");
   expect(items.first().find("category").map((_, node) => $(node).text()).get()).toEqual(["Portfolio", "Active", "Featured"]);
   expect(items.eq(firstExited).find("description").text()).toContain("Exited");
