@@ -24,16 +24,19 @@ const getPublicAllPosts = mock(async () => [
     image: "/example.png",
   },
 ]);
-const getInvestments = mock(async () => [
-  {
-    id: "example-investment",
-    title: "Example Investment",
-    description: "Developer tooling",
-    website: "example.com",
-    logo: "/logos/example.png",
-    createdAt: new Date("2025-08-19T13:00:00Z"),
-  },
-]);
+const investment = {
+  id: "example-investment",
+  title: "Example Investment",
+  description: "Developer tooling",
+  website: "example.com",
+  imageUrl: null,
+  logo: "/logos/example.png",
+  createdAt: new Date("2025-08-19T13:00:00Z"),
+  featured: false,
+  tier: 2 as const,
+  status: null as string | null,
+};
+const getInvestments = mock(async () => [investment]);
 
 mock.module("@/lib/affiliations", () => ({
   getPublicAffiliations,
@@ -94,6 +97,38 @@ test("projects includes both products and open-source contributions with real li
 test("portfolio links to the original investment card regardless of website URL", async () => {
   const $ = load(await (await portfolio()).text(), { xml: true });
   expect($("item > link").text()).toBe(SITE_URL + "/portfolio#investment-example-investment");
+});
+
+test("portfolio lists the site's groups and editorial order ahead of publication date", async () => {
+  const rows = [
+    { title: "Knox", status: "defunct", featured: true },
+    { title: "Inco", status: "active", featured: false },
+    { title: "Eclipse", status: "exited", featured: true },
+    { title: "Clique", status: "active", featured: false },
+    { title: "Pragma", status: "active", featured: false },
+    { title: "Mode", status: "exited", featured: false },
+    { title: "Lighter", status: "active", featured: true },
+  ];
+  getInvestments.mockResolvedValueOnce(rows.map((row, i) => ({
+    ...investment,
+    ...row,
+    id: row.title.toLowerCase(),
+    createdAt: new Date(Date.UTC(2026, 11, 6 - i)),
+  })));
+  const $ = load(await (await portfolio()).text(), { xml: true });
+  const items = $("item");
+  const titles = items.map((_, item) => $(item).find("title").text()).get();
+  const firstExited = titles.indexOf("Mode");
+  expect(titles[0]).toBe("Lighter");
+  expect(titles.slice(1, firstExited).sort()).toEqual(["Clique", "Inco", "Pragma"]);
+  expect(titles.indexOf("Pragma")).toBe(titles.indexOf("Inco") - 1);
+  expect(titles.slice(firstExited)).toEqual(["Mode", "Eclipse", "Knox"]);
+  expect(items.first().find("pubDate").text()).toBe("Mon, 30 Nov 2026 00:00:00 GMT");
+  expect(items.first().find("guid").text()).toBe(SITE_URL + "/#rss-investment-lighter");
+  expect(items.first().find("category").map((_, node) => $(node).text()).get()).toEqual(["Portfolio", "Active", "Featured"]);
+  expect(items.eq(firstExited).find("description").text()).toContain("Exited");
+  expect(items.last().find("description").text()).toContain("Ceased Operations");
+  expect(items.last().find("category").map((_, node) => $(node).text()).get()).toEqual(["Portfolio", "Ceased Operations", "Featured"]);
 });
 
 test("a database failure returns an uncached 503 on the affected feed only", async () => {

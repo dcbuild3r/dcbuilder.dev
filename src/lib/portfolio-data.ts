@@ -7,7 +7,13 @@ export const getInvestments = unstable_cache(
     const data = await db
       .select()
       .from(investmentsTable)
-      .orderBy(asc(investmentsTable.tier), desc(investmentsTable.featured));
+      // The relevance sort shuffles tied rows from this shared input order.
+      .orderBy(
+        asc(investmentsTable.tier),
+        desc(investmentsTable.featured),
+        asc(investmentsTable.createdAt),
+        asc(investmentsTable.id),
+      );
 
     // Map to expected format with tier as number
     return data.map(inv => ({

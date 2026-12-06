@@ -3,6 +3,7 @@ import { getAffiliationLogo, getPublicAffiliations } from "@/lib/affiliations";
 import { getPublicAllPosts } from "@/lib/blog";
 import { getInvestmentLogoVariants } from "@/lib/investment-branding";
 import { getInvestments } from "@/lib/portfolio-data";
+import { DEFAULT_PORTFOLIO_SORT, getPortfolioSortSeed, PORTFOLIO_STATUS_LABELS, sortPortfolioInvestments } from "@/lib/portfolio-order";
 import { renderRssChannel, rssImageUrl, rssTimestamp, type FeedItem } from "@/lib/rss";
 import { rssResponse } from "@/lib/rss-response";
 import { SITE_URL, type MainRssFeed, type RssFeed } from "@/lib/site";
@@ -43,15 +44,24 @@ const loadItems: Record<SiteFeed, () => Promise<FeedItem[]>> = {
     category: "Projects",
     image: rssImageUrl("image" in project ? project.image : undefined),
   })),
-  portfolio: async () => (await getInvestments()).map((investment) => ({
-    id: `investment-${investment.id}`,
-    category: "Portfolio",
-    title: investment.title,
-    url: `${SITE_URL}/portfolio#investment-${encodeURIComponent(investment.id)}`,
-    date: rssTimestamp(investment.createdAt),
-    description: investment.description ?? undefined,
-    image: rssImageUrl(getInvestmentLogoVariants(investment.title, investment.logo)?.light),
-  })),
+  portfolio: async () => {
+    const investments = await getInvestments();
+    return sortPortfolioInvestments(investments, DEFAULT_PORTFOLIO_SORT, getPortfolioSortSeed()).map((investment) => {
+      const { status } = investment;
+      const statusLabel = PORTFOLIO_STATUS_LABELS[status === "exited" || status === "defunct" ? status : "active"];
+      const additionalCategories = investment.featured ? [statusLabel, "Featured"] : [statusLabel];
+      return {
+        id: `investment-${investment.id}`,
+        category: "Portfolio",
+        additionalCategories,
+        title: investment.title,
+        url: `${SITE_URL}/portfolio#investment-${encodeURIComponent(investment.id)}`,
+        date: rssTimestamp(investment.createdAt),
+        description: [additionalCategories.join(" · "), investment.description].filter(Boolean).join("\n\n"),
+        image: rssImageUrl(getInvestmentLogoVariants(investment.title, investment.logo)?.light),
+      };
+    });
+  },
 };
 
 export function respondWithSiteRss(feed: SiteFeed) {

@@ -13,6 +13,7 @@ const imageReplacements: Readonly<Record<string, string>> = rssImageReplacements
 export interface FeedItem {
   id: string;
   category: (typeof RSS_FEEDS)[Exclude<RssFeed, "all">]["label"];
+  additionalCategories?: readonly string[];
   title: string;
   url: string;
   date?: number;
@@ -116,15 +117,18 @@ export function renderRssFeed(feed: MainRssFeed, news: AggregatedNewsItem[], job
 }
 
 export function renderRssChannel(feed: RssFeed, entries: FeedItem[]) {
-  const items = [...entries]
-    .sort(latestFirst)
+  const orderedEntries = feed === "portfolio" ? entries : [...entries].sort(latestFirst);
+  const items = orderedEntries
     .map((item) => {
       const image = item.image ? escapeXml(item.image) : undefined;
+      const categories = [item.category, ...(item.additionalCategories ?? [])]
+        .map((category) => `<category>${escapeXml(category)}</category>`)
+        .join("\n      ");
       return `    <item>
       <title>${escapeXml(item.title)}</title>
       <link>${escapeXml(item.url)}</link>
       <guid isPermaLink="false">${escapeXml(`${SITE_URL}/#rss-${encodeURIComponent(item.id)}`)}</guid>
-      <category>${item.category}</category>${item.date !== undefined ? `\n      <pubDate>${new Date(item.date).toUTCString()}</pubDate>` : ""}${item.description ? `\n      <description>${escapeXml(escapeXml(item.description))}</description>` : ""}
+      ${categories}${item.date !== undefined ? `\n      <pubDate>${new Date(item.date).toUTCString()}</pubDate>` : ""}${item.description ? `\n      <description>${escapeXml(escapeXml(item.description))}</description>` : ""}
 ${image ? `      <media:content url="${image}" medium="image" />
       <media:thumbnail url="${image}" />
 ` : ""}    </item>`;
