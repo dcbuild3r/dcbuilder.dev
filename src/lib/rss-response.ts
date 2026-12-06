@@ -1,5 +1,5 @@
-import { getPublicCandidatesFromDB, getPublicJobsFromDB } from "@/lib/data";
-import { getPublicAllNews } from "@/lib/news";
+import { getCandidatesFromDB, getJobsFromDB } from "@/lib/data";
+import { getAllNewsOrThrow } from "@/lib/news";
 import { withDataFallback } from "@/lib/resilient-data";
 import { renderRssFeed } from "@/lib/rss";
 import type { MainRssFeed, RssFeed } from "@/lib/site";
@@ -8,13 +8,19 @@ export function respondWithRss(feed: MainRssFeed) {
   const all = feed === "all";
   return rssResponse(feed, async () => {
     const sources = await Promise.all([
-      all || feed === "news" ? getPublicAllNews({ includeCompanyTimelineNews: true }) : [],
-      all || feed === "jobs" ? getPublicJobsFromDB() : [],
-      all || feed === "candidates" ? getPublicCandidatesFromDB() : [],
+      all || feed === "news" ? getAllNewsOrThrow({ includeCompanyTimelineNews: true }) : [],
+      all || feed === "jobs" ? getJobsFromDB() : [],
+      all || feed === "candidates" ? getCandidatesFromDB() : [],
     ]);
     return renderRssFeed(feed, ...sources);
   });
 }
+
+// Read through to the database on each request so committed writes can appear on the next fetch.
+const feedCacheHeaders = {
+  "Cache-Control": "no-store",
+  "Vercel-CDN-Cache-Control": "no-store",
+};
 
 export async function rssResponse(feed: RssFeed, load: () => Promise<string>) {
   const body = await withDataFallback(
@@ -28,8 +34,7 @@ export async function rssResponse(feed: RssFeed, load: () => Promise<string>) {
     return new Response("The RSS feed is temporarily unavailable.", {
       status: 503,
       headers: {
-        "Cache-Control": "no-store",
-        "Vercel-CDN-Cache-Control": "no-store",
+        ...feedCacheHeaders,
         "Retry-After": "60",
       },
     });
@@ -38,8 +43,7 @@ export async function rssResponse(feed: RssFeed, load: () => Promise<string>) {
   return new Response(body, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=60",
-      "Vercel-CDN-Cache-Control": "public, s-maxage=60",
+      ...feedCacheHeaders,
     },
   });
 }

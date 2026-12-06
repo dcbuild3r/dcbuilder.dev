@@ -47,9 +47,9 @@ const candidate: Candidate = {
   socials: { email: "private-contact@example.com" },
 };
 
-const getPublicAllNews = mock(async (_options: { includeCompanyTimelineNews: boolean }) => [news]);
-const getPublicJobsFromDB = mock(async () => [job]);
-const getPublicCandidatesFromDB = mock(async () => [
+const getAllNewsOrThrow = mock(async () => [news]);
+const getJobsFromDB = mock(async () => [job]);
+const getCandidatesFromDB = mock(async () => [
   candidate,
   {
     ...candidate, id: "anonymous-id", visibility: "anonymous",
@@ -58,8 +58,8 @@ const getPublicCandidatesFromDB = mock(async () => [
   { ...candidate, id: "inactive-id", availability: "not-looking" } satisfies Candidate,
 ]);
 
-mock.module("@/lib/news", () => ({ getPublicAllNews }));
-mock.module("@/lib/data", () => ({ getPublicJobsFromDB, getPublicCandidatesFromDB }));
+mock.module("@/lib/news", () => ({ getAllNewsOrThrow }));
+mock.module("@/lib/data", () => ({ getJobsFromDB, getCandidatesFromDB }));
 
 const { GET } = await import("@/app/rss.xml/route");
 const { GET: getNewsRss } = await import("@/app/(site)/news/rss.xml/route");
@@ -67,9 +67,9 @@ const { GET: getJobsRss } = await import("@/app/(site)/jobs/rss.xml/route");
 const { GET: getCandidatesRss } = await import("@/app/(site)/candidates/rss.xml/route");
 
 beforeEach(() => {
-  getPublicAllNews.mockClear();
-  getPublicJobsFromDB.mockClear();
-  getPublicCandidatesFromDB.mockClear();
+  getAllNewsOrThrow.mockClear();
+  getJobsFromDB.mockClear();
+  getCandidatesFromDB.mockClear();
 });
 
 test("advertises a reader-compatible channel icon on every RSS feed", async () => {
@@ -94,7 +94,9 @@ test("publishes the three sections newest first and only includes active public 
 
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("application/rss+xml; charset=utf-8");
-  expect(getPublicAllNews).toHaveBeenCalledWith({ includeCompanyTimelineNews: true });
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect(response.headers.get("vercel-cdn-cache-control")).toBe("no-store");
+  expect(getAllNewsOrThrow).toHaveBeenCalledWith({ includeCompanyTimelineNews: true });
   expect($("rss").attr("version")).toBe("2.0");
   expect($("channel > title").text()).toBe(RSS_FEEDS.all.title);
   expect($("channel > atom\\:link").attr("href")).toBe(SITE_URL + RSS_FEEDS.all.path);
@@ -123,7 +125,7 @@ test("publishes the three sections newest first and only includes active public 
 });
 
 test("uses a safe public image fallback and skips entries with no usable image", async () => {
-  getPublicAllNews.mockResolvedValueOnce([
+  getAllNewsOrThrow.mockResolvedValueOnce([
     { ...news, image: "javascript:void(0)", sourceImage: "https://example.com/source.jpg" },
     { ...news, id: "missing-image", image: "https://secret:token@example.com/image.png" },
   ]);
@@ -138,7 +140,7 @@ test("uses a safe public image fallback and skips entries with no usable image",
 test("publishes the audited replacement for a known thumbnail", async () => {
   const [original, replacement] = Object.entries(rssImageReplacements)
     .find(([url]) => url.endsWith("/news/avatars/twitter/openai.jpg"))!;
-  getPublicAllNews.mockResolvedValueOnce([{ ...news, image: original }]);
+  getAllNewsOrThrow.mockResolvedValueOnce([{ ...news, image: original }]);
   const body = await (await getNewsRss()).text();
   const $ = load(body, { xml: true });
 
@@ -148,9 +150,9 @@ test("publishes the audited replacement for a known thumbnail", async () => {
 });
 
 test.each([
-  ["news", getNewsRss, getPublicAllNews, "news-blog"],
-  ["jobs", getJobsRss, getPublicJobsFromDB, "job"],
-  ["candidates", getCandidatesRss, getPublicCandidatesFromDB, "candidate"],
+  ["news", getNewsRss, getAllNewsOrThrow, "news-blog"],
+  ["jobs", getJobsRss, getJobsFromDB, "job"],
+  ["candidates", getCandidatesRss, getCandidatesFromDB, "candidate"],
 ] as const)("%s feed uses only its source and keeps the combined feed's item IDs", async (section, handler, loader, id) => {
   const res = await handler();
   expect(res.status).toBe(200);
@@ -165,21 +167,21 @@ test.each([
   expect($("item > guid").text()).toBe(`${SITE_URL}/#rss-${id}-shared-id`);
   expect(loader).toHaveBeenCalledTimes(1);
   expect(
-    getPublicAllNews.mock.calls.length
-    + getPublicJobsFromDB.mock.calls.length
-    + getPublicCandidatesFromDB.mock.calls.length,
+    getAllNewsOrThrow.mock.calls.length
+    + getJobsFromDB.mock.calls.length
+    + getCandidatesFromDB.mock.calls.length,
   ).toBe(1);
 });
 
 test("caps prolific sections and preserves entries from the other sections", async () => {
-  getPublicJobsFromDB.mockResolvedValueOnce(
+  getJobsFromDB.mockResolvedValueOnce(
     Array.from({ length: 30 }, (_, index) => ({
       ...job,
       id: `job-${index}`,
       createdAt: new Date(Date.UTC(2026, 11, 5, index)),
     })),
   );
-  getPublicAllNews.mockResolvedValueOnce([
+  getAllNewsOrThrow.mockResolvedValueOnce([
     news,
     { ...news, id: "unsupported-link", url: "javascript:void(0)" },
   ]);
@@ -197,7 +199,7 @@ test("publishes the full News archive without changing the combined feed limit",
     id: `archived-news-${index}`,
     postedAt: new Date(Date.UTC(2026, 11, 5, 0, index)).toISOString(),
   }));
-  getPublicAllNews.mockResolvedValueOnce(archive).mockResolvedValueOnce(archive);
+  getAllNewsOrThrow.mockResolvedValueOnce(archive).mockResolvedValueOnce(archive);
   const section = load(await (await getNewsRss()).text(), { xml: true });
   const combined = load(await (await GET()).text(), { xml: true });
 
@@ -215,7 +217,7 @@ test("publishes every job in the Jobs feed and uses the opaque World logo in bot
     ...(index === 177 ? { company: { ...job.company, name: "World", logo: worldLogo } } : {}),
     createdAt: new Date(Date.UTC(2026, 11, 5, 0, index)),
   }));
-  getPublicJobsFromDB.mockResolvedValueOnce(jobs).mockResolvedValueOnce(jobs);
+  getJobsFromDB.mockResolvedValueOnce(jobs).mockResolvedValueOnce(jobs);
   const section = load(await (await getJobsRss()).text(), { xml: true });
   const combined = load(await (await GET()).text(), { xml: true });
 
@@ -231,7 +233,7 @@ test("publishes every job in the Jobs feed and uses the opaque World logo in bot
 });
 
 test("returns a retryable uncached error when a source fails", async () => {
-  getPublicAllNews.mockRejectedValueOnce(new Error("Database unavailable"));
+  getAllNewsOrThrow.mockRejectedValueOnce(new Error("Database unavailable"));
   const response = await GET();
   expect(response.status).toBe(503);
   expect(response.headers.get("cache-control")).toBe("no-store");

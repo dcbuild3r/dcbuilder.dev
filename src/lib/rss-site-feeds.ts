@@ -1,8 +1,8 @@
 import { CENTAUR, EPICENTER, PORTAL, WORLD_PORTAL, WORLD_REPOS } from "@/data/projects";
-import { getAffiliationLogo, getPublicAffiliations } from "@/lib/affiliations";
-import { getPublicAllPosts } from "@/lib/blog";
+import { getAffiliationLogo, getAffiliationsFromDB } from "@/lib/affiliations";
+import { getAllPosts } from "@/lib/blog";
 import { getInvestmentLogoVariants } from "@/lib/investment-branding";
-import { getInvestments } from "@/lib/portfolio-data";
+import { getInvestmentsFromDB } from "@/lib/portfolio-data";
 import { DEFAULT_PORTFOLIO_SORT, getPortfolioSortSeed, PORTFOLIO_STATUS_LABELS, sortPortfolioInvestments } from "@/lib/portfolio-order";
 import { renderRssChannel, rssImageUrl, rssTimestamp, type FeedItem } from "@/lib/rss";
 import { rssResponse } from "@/lib/rss-response";
@@ -11,7 +11,7 @@ import { SITE_URL, type MainRssFeed, type RssFeed } from "@/lib/site";
 type SiteFeed = Exclude<RssFeed, MainRssFeed>;
 
 const loadItems: Record<SiteFeed, () => Promise<FeedItem[]>> = {
-  about: async () => (await getPublicAffiliations()).map((affiliation) => ({
+  about: async () => (await getAffiliationsFromDB()).map((affiliation) => ({
     id: `affiliation-${affiliation.id}`,
     category: "Affiliations",
     title: `${affiliation.role} at ${affiliation.title}`,
@@ -23,7 +23,7 @@ const loadItems: Record<SiteFeed, () => Promise<FeedItem[]>> = {
     ].filter(Boolean).join("\n\n"),
     image: rssImageUrl(getAffiliationLogo(affiliation.title, affiliation.logo)),
   })),
-  blog: async () => (await getPublicAllPosts()).map((post) => ({
+  blog: async () => (await getAllPosts()).map((post) => ({
     id: `news-blog-blog-${post.slug}`,
     category: "Blog",
     title: post.title,
@@ -45,7 +45,7 @@ const loadItems: Record<SiteFeed, () => Promise<FeedItem[]>> = {
     image: rssImageUrl("image" in project ? project.image : undefined),
   })),
   portfolio: async () => {
-    const investments = await getInvestments();
+    const investments = await getInvestmentsFromDB();
     return sortPortfolioInvestments(investments, DEFAULT_PORTFOLIO_SORT, getPortfolioSortSeed()).map((investment) => {
       const { status } = investment;
       const statusLabel = PORTFOLIO_STATUS_LABELS[status === "exited" || status === "defunct" ? status : "active"];
