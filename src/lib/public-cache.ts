@@ -2,7 +2,8 @@ import { unstable_cache } from "next/cache";
 
 // Public pages can tolerate a short amount of staleness, while a shared data
 // cache avoids reconnecting to Postgres and rebuilding the same view models on
-// every request. Admin writes are reflected on the next revalidation window.
+// every request. Loaders must throw on failure; handle fallbacks outside this
+// boundary so failed revalidation preserves the last successful value. Admin writes are reflected on the next revalidation window.
 export const PUBLIC_DATA_REVALIDATE_SECONDS = 60;
 
 type AsyncLoader<Args extends unknown[], Result> = (...args: Args) => Promise<Result>;

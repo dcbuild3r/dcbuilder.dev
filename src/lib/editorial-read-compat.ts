@@ -1,8 +1,16 @@
 import { announcements, blogPosts, curatedLinks, db } from "@/db";
-import { desc, eq, SQL, sql } from "drizzle-orm";
+import { asc, count, desc, eq, SQL, sql } from "drizzle-orm";
 import { isMissingColumnError } from "@/lib/db-schema-compat";
 
 type WhereClause = SQL | undefined;
+
+export async function countNewsItems(announcementWhereClause: WhereClause) {
+  const [[curated], [announce]] = await Promise.all([
+    db.select({ count: count() }).from(curatedLinks),
+    db.select({ count: count() }).from(announcements).where(announcementWhereClause),
+  ]);
+  return { curatedCount: curated.count, announcementsCount: announce.count };
+}
 
 export async function listCuratedLinksCompat(params: {
   whereClause?: WhereClause;
@@ -19,7 +27,9 @@ export async function listCuratedLinksCompat(params: {
       .orderBy(
         desc(sql`date_trunc('day', ${curatedLinks.date})`),
         desc(curatedLinks.relevance),
-        desc(curatedLinks.date)
+        desc(curatedLinks.date),
+        asc(curatedLinks.title),
+        asc(curatedLinks.id)
       )
       .limit(limit)
       .offset(offset);
@@ -46,7 +56,7 @@ export async function listCuratedLinksCompat(params: {
       })
       .from(curatedLinks)
       .where(whereClause)
-      .orderBy(desc(curatedLinks.date))
+      .orderBy(desc(curatedLinks.date), asc(curatedLinks.title), asc(curatedLinks.id))
       .limit(limit)
       .offset(offset);
 
@@ -115,7 +125,9 @@ export async function listAnnouncementsCompat(params: {
       .orderBy(
         desc(sql`date_trunc('day', ${announcements.date})`),
         desc(announcements.relevance),
-        desc(announcements.date)
+        desc(announcements.date),
+        asc(announcements.title),
+        asc(announcements.id)
       )
       .limit(limit)
       .offset(offset);
@@ -143,7 +155,7 @@ export async function listAnnouncementsCompat(params: {
       })
       .from(announcements)
       .where(whereClause)
-      .orderBy(desc(announcements.date))
+      .orderBy(desc(announcements.date), asc(announcements.title), asc(announcements.id))
       .limit(limit)
       .offset(offset);
 

@@ -252,3 +252,29 @@ test("advertises the feed alongside the canonical page URL", () => {
     },
   });
 });
+
+test.each([
+  ["combined", GET, getAllNewsOrThrow],
+  ["news", getNewsRss, getAllNewsOrThrow],
+  ["jobs", getJobsRss, getJobsFromDB],
+] as const)("%s feed recovers from a transient connection timeout", async (_name, handler, loader) => {
+  loader.mockRejectedValueOnce(new Error("Failed query", {
+    cause: Object.assign(new Error("connection timeout"), { code: "CONNECT_TIMEOUT" }),
+  }));
+  const response = await handler();
+  expect(response.status).toBe(200);
+  expect(loader).toHaveBeenCalledTimes(2);
+  expect(await response.text()).toContain("<item>");
+});
+
+test("persistent feed failure is not cached and the next request can recover", async () => {
+  const error = Object.assign(new Error("connection timeout"), { code: "CONNECT_TIMEOUT" });
+  getJobsFromDB.mockRejectedValueOnce(error).mockRejectedValueOnce(error);
+  const failed = await getJobsRss();
+  expect(failed.status).toBe(503);
+  expect(failed.headers.get("cache-control")).toBe("no-store");
+  expect(failed.headers.get("vercel-cdn-cache-control")).toBe("no-store");
+  expect(failed.headers.get("retry-after")).toBe("60");
+  expect(getJobsFromDB).toHaveBeenCalledTimes(2);
+  expect((await getJobsRss()).status).toBe(200);
+});

@@ -1,47 +1,48 @@
 import { NextRequest } from "next/server";
 import { announcements } from "@/db";
 import { parsePaginationParams } from "@/services/auth";
-import { listAnnouncementsCompat, listCuratedLinksCompat } from "@/lib/editorial-read-compat";
+import { countNewsItems, listAnnouncementsCompat, listCuratedLinksCompat } from "@/lib/editorial-read-compat";
 import { compareNewsByDateAndRelevance } from "@/lib/news-sorting";
 import { sql } from "drizzle-orm";
 
 // GET /api/v1/news - Get all news (curated links + announcements) combined
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
-  const { limit } = parsePaginationParams(searchParams, { limit: 50, maxLimit: 200 });
+  const { limit, offset } = parsePaginationParams(searchParams, { limit: 50, maxLimit: 200 });
 
   try {
+    const announcementWhereClause = sql`lower(${announcements.company}) = 'dcbuilder'`;
+    const counts = await countNewsItems(announcementWhereClause);
+    const meta = { total: counts.curatedCount + counts.announcementsCount, ...counts };
+    if (offset >= meta.total) {
+      return Response.json({ data: [], meta });
+    }
+
+    // Each source must contribute its first offset + limit rows before merging.
     const [curated, announce] = await Promise.all([
-      listCuratedLinksCompat({ limit, offset: 0 }),
+      listCuratedLinksCompat({ limit: offset + limit, offset: 0 }),
       listAnnouncementsCompat({
-        whereClause: sql`lower(${announcements.company}) = 'dcbuilder'`,
-        limit,
+        whereClause: announcementWhereClause,
+        limit: offset + limit,
         offset: 0,
       }),
     ]);
 
-    // Transform and combine
     const curatedItems = curated.map((item) => ({
       ...item,
       type: "curated" as const,
     }));
-
     const announcementItems = announce.map((item) => ({
       ...item,
       type: "announcement" as const,
     }));
-
     const combined = [...curatedItems, ...announcementItems].sort(
       compareNewsByDateAndRelevance
     );
 
     return Response.json({
-      data: combined.slice(0, limit),
-      meta: {
-        total: combined.length,
-        curatedCount: curated.length,
-        announcementsCount: announcementItems.length,
-      },
+      data: combined.slice(offset, offset + limit),
+      meta,
     });
   } catch (error) {
     console.error("[api/news] GET failed:", error);
