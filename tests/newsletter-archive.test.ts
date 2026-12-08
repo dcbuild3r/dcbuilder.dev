@@ -68,6 +68,7 @@ describe("public newsletter archive loaders", () => {
         previewText: "Top updates",
         newsletterType: "news",
         sentAt: new Date("2026-03-11T08:00:00.000Z"),
+        archiveCorrectedAt: null,
       },
     ];
 

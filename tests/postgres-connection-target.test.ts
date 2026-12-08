@@ -82,7 +82,7 @@ describe("getPostgresClientOptions", () => {
       "postgresql://user:pass@db.example.com:5432/app"
     );
 
-    expect(result.socket).toBeFunction();
+    expect(result.socket).toBeUndefined();
   });
 
   test("leaves localhost connections on the default client path", () => {

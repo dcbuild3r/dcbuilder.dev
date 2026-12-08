@@ -33,7 +33,6 @@ const entities: Record<string, string> = {
 function escapeXml(value: string) {
   // XML 1.0 excludes most control characters and unpaired surrogates.
   return value
-    // eslint-disable-next-line no-control-regex
     .replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "")
     .replace(/[&<>"']/g, (character) => entities[character]);
 }

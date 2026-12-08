@@ -1,5 +1,6 @@
 import { getCandidatesFromDB, getJobsFromDB } from "@/lib/data";
 import { getAllNewsOrThrow } from "@/lib/news";
+import { withDatabaseReadRetry } from "@/lib/database-read-retry";
 import { withDataFallback } from "@/lib/resilient-data";
 import { renderRssFeed } from "@/lib/rss";
 import type { MainRssFeed, RssFeed } from "@/lib/site";
@@ -25,9 +26,9 @@ const feedCacheHeaders = {
 export async function rssResponse(feed: RssFeed, load: () => Promise<string>) {
   const body = await withDataFallback(
     `rss.${feed}`,
-    load(),
+    withDatabaseReadRetry(load),
     null,
-    { timeoutMs: 8_000 },
+    { timeoutMs: 12_000 },
   );
 
   if (body === null) {

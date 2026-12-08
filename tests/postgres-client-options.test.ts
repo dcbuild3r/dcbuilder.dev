@@ -45,17 +45,17 @@ describe("getPostgresClientOptions", () => {
     expect(options).toEqual({});
   });
 
-  test("uses the preferred socket helper for hosted postgres connections", () => {
+  test("uses driver-managed sockets for hosted postgres connections", () => {
     const options = getPostgresClientOptions("postgresql://user:pass@db.example.com:5432/app");
 
-    expect(typeof options.socket).toBe("function");
+    expect(options.socket).toBeUndefined();
   });
 
   test("keeps hosted runtime pools inside Supabase session pool limits", () => {
     const options = getPostgresClientOptions("postgresql://user:pass@db.example.com:5432/app");
 
     expect(options.max).toBe(2);
-    expect(options.connect_timeout).toBe(2);
+    expect(options.connect_timeout).toBe(5);
     expect(options.prepare).toBe(false);
   });
 });

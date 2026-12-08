@@ -35,7 +35,7 @@ type PostgresSocketOptions = {
   socketFactory?: () => net.Socket;
 };
 
-const DEFAULT_CONNECT_TIMEOUT_MS = 2_000;
+const DEFAULT_CONNECT_TIMEOUT_MS = 5_000;
 const CONNECTION_RETRY_BACKOFF_MS = 15_000;
 const retryAfterByTarget = new Map<string, number>();
 
@@ -205,6 +205,7 @@ export function getPostgresClientOptions(
     idle_timeout: 10,
     connect_timeout: DEFAULT_CONNECT_TIMEOUT_MS / 1_000,
     prepare: false,
-    socket: () => createPreferredPostgresSocket(databaseUrl),
+    // Let postgres.js own socket creation and cleanup. A rejected custom socket
+    // factory can strand a pool slot in the connecting state.
   };
 }

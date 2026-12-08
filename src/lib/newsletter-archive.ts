@@ -4,6 +4,7 @@ import {
 } from '@/services/newsletter';
 import { cachePublicData } from '@/lib/public-cache';
 import { withDataFallback } from '@/lib/resilient-data';
+import { withDatabaseReadRetry } from '@/lib/database-read-retry';
 
 type PublicNewsletterArchiveResult = {
   available: boolean;
@@ -98,32 +99,14 @@ function hydrateCampaignDetail(
   };
 }
 
-async function loadPublicNewsletterArchiveUncached(
-  limit: number = 50
-): Promise<PublicNewsletterArchiveResult> {
-  const campaigns = await withDataFallback(
-    'newsletter-archive.list',
-    listSentNewsletterCampaigns(limit),
-    null
-  );
-
-  if (!campaigns) {
-    return {
-      available: false,
-      campaigns: [],
-    };
-  }
-
-  return { available: true, campaigns };
-}
-
+// Keep failures outside the cache so a failed refresh preserves the last good value.
 const loadPublicNewsletterArchiveCached = cachePublicData(
-  ['newsletter-archive'],
+  ['newsletter-archive-v2'],
   async (limit: number = 50): Promise<CachedNewsletterArchiveResult> => {
-    const result = await loadPublicNewsletterArchiveUncached(limit);
+    const campaigns = await withDatabaseReadRetry(() => listSentNewsletterCampaigns(limit));
     return {
-      available: result.available,
-      campaigns: result.campaigns.map(serializeCampaign),
+      available: true,
+      campaigns: campaigns.map(serializeCampaign),
     };
   },
   ['newsletter']
@@ -132,52 +115,28 @@ const loadPublicNewsletterArchiveCached = cachePublicData(
 export async function loadPublicNewsletterArchive(
   limit: number = 50
 ): Promise<PublicNewsletterArchiveResult> {
-  if (process.env.NODE_ENV === 'test') {
-    return loadPublicNewsletterArchiveUncached(limit);
-  }
-
-  const result = await loadPublicNewsletterArchiveCached(limit);
-  return {
-    available: result.available,
-    campaigns: result.campaigns.map(hydrateCampaign),
-  };
-}
-
-async function loadPublicNewsletterCampaignUncached(
-  id: string
-): Promise<PublicNewsletterCampaignResult> {
   const result = await withDataFallback(
-    `newsletter-archive.campaign.${id}`,
-    findSentNewsletterCampaignForArchive(id),
-    null
+    'newsletter-archive.list',
+    loadPublicNewsletterArchiveCached(limit),
+    null,
+    { timeoutMs: 12_000 }
   );
-
-  if (!result) {
-    return {
-      available: false,
-      campaign: null,
-      redirectTo: null,
-    };
-  }
-
-  return {
-    available: true,
-    campaign: result.campaign,
-    redirectTo:
-      result.campaign && result.matchedByLegacyId
-        ? `/newsletters/${result.campaign.publicSlug}`
-        : null,
-  };
+  return result
+    ? { available: true, campaigns: result.campaigns.map(hydrateCampaign) }
+    : { available: false, campaigns: [] };
 }
 
 const loadPublicNewsletterCampaignCached = cachePublicData(
-  ['newsletter-campaign'],
+  ['newsletter-campaign-v2'],
   async (id: string): Promise<CachedNewsletterCampaignResult> => {
-    const result = await loadPublicNewsletterCampaignUncached(id);
+    const result = await withDatabaseReadRetry(() => findSentNewsletterCampaignForArchive(id));
     return {
-      available: result.available,
+      available: true,
       campaign: result.campaign ? serializeCampaignDetail(result.campaign) : null,
-      redirectTo: result.redirectTo,
+      redirectTo:
+        result.campaign && result.matchedByLegacyId
+          ? `/newsletters/${result.campaign.publicSlug}`
+          : null,
     };
   },
   ['newsletter']
@@ -186,14 +145,17 @@ const loadPublicNewsletterCampaignCached = cachePublicData(
 export async function loadPublicNewsletterCampaign(
   id: string
 ): Promise<PublicNewsletterCampaignResult> {
-  if (process.env.NODE_ENV === 'test') {
-    return loadPublicNewsletterCampaignUncached(id);
-  }
-
-  const result = await loadPublicNewsletterCampaignCached(id);
-  return {
-    available: result.available,
-    campaign: result.campaign ? hydrateCampaignDetail(result.campaign) : null,
-    redirectTo: result.redirectTo,
-  };
+  const result = await withDataFallback(
+    `newsletter-archive.campaign.${id}`,
+    loadPublicNewsletterCampaignCached(id),
+    null,
+    { timeoutMs: 12_000 }
+  );
+  return result
+    ? {
+        available: true,
+        campaign: result.campaign ? hydrateCampaignDetail(result.campaign) : null,
+        redirectTo: result.redirectTo,
+      }
+    : { available: false, campaign: null, redirectTo: null };
 }
