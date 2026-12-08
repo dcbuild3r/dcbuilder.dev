@@ -46,7 +46,9 @@ function compareNullableTimestamps(
 export function compareNewsByDateAndRelevance<T extends NewsSortItem>(
   a: T,
   b: T,
-  direction: NewsSortDirection = "desc"
+  direction: NewsSortDirection = "desc",
+  compareTies: (a: T, b: T) => number = (a, b) =>
+    (a.title ?? a.id ?? "").localeCompare(b.title ?? b.id ?? "")
 ) {
   const dayComparison = compareNullableTimestamps(
     getUtcDayTimestamp(a.date),
@@ -67,7 +69,7 @@ export function compareNewsByDateAndRelevance<T extends NewsSortItem>(
 
   if (exactDateComparison !== 0) return exactDateComparison;
 
-  return (a.title ?? a.id ?? "").localeCompare(b.title ?? b.id ?? "");
+  return compareTies(a, b);
 }
 
 export function compareNewsByPostedAtAndRelevance<T extends NewsPostedSortItem>(

@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { NextRequest } from "next/server";
 import { announcements } from "@/db";
 import { parsePaginationParams } from "@/services/auth";
@@ -18,13 +19,14 @@ export async function GET(request: NextRequest) {
       return Response.json({ data: [], meta });
     }
 
-    // Each source must contribute its first offset + limit rows before merging.
+    // Each source window and the merge must use the same timestamp precision and tie breakers.
     const [curated, announce] = await Promise.all([
-      listCuratedLinksCompat({ limit: offset + limit, offset: 0 }),
+      listCuratedLinksCompat({ limit: offset + limit, offset: 0, forMergedFeed: true }),
       listAnnouncementsCompat({
         whereClause: announcementWhereClause,
         limit: offset + limit,
         offset: 0,
+        forMergedFeed: true,
       }),
     ]);
 
@@ -36,8 +38,11 @@ export async function GET(request: NextRequest) {
       ...item,
       type: "announcement" as const,
     }));
-    const combined = [...curatedItems, ...announcementItems].sort(
-      compareNewsByDateAndRelevance
+    const combined = [...curatedItems, ...announcementItems].sort((a, b) =>
+      compareNewsByDateAndRelevance(a, b, "desc", (a, b) =>
+        Buffer.compare(Buffer.from(a.title), Buffer.from(b.title)) ||
+        Buffer.compare(Buffer.from(a.id), Buffer.from(b.id))
+      )
     );
 
     return Response.json({

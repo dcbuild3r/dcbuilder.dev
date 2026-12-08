@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { beforeEach, expect, mock, test } from "bun:test";
 import { NextRequest } from "next/server";
 import { PgDialect } from "drizzle-orm/pg-core";
@@ -16,7 +17,8 @@ const announcements: Item[] = [
   { id: "a2", title: "Fourth", date: new Date("2026-12-06T09:00:00Z"), relevance: 5, company: "dcbuilder" },
   { id: "a3", title: "Other company", date: new Date("2026-12-08T09:00:00Z"), relevance: 10, company: "Other" },
 ];
-const reads: { count: boolean; announcement: boolean; limit?: number; offset?: number; where?: SQL }[] = [];
+const reads: { count: boolean; announcement: boolean; limit?: number; offset?: number; where?: SQL; order?: SQL[] }[] = [];
+let curatedRows = curated;
 let missingRelevance = false;
 let failure: Error | undefined;
 const dialect = new PgDialect();
@@ -33,19 +35,22 @@ const select = mock((selection?: Record<string, unknown>) => ({
           cause: Object.assign(new Error('column "relevance" does not exist'), { code: "42703" }),
         });
       }
-      let rows = isAnnouncement ? announcements : curated;
+      let rows = isAnnouncement ? announcements : curatedRows;
       if (isAnnouncement && read.where) {
         expect(dialect.sqlToQuery(read.where).sql).toContain("lower(\"announcements\".\"company\") = 'dcbuilder'");
         rows = rows.filter((item) => item.company?.toLowerCase() === "dcbuilder");
       }
       if (isCount) return [{ count: rows.length }];
+      // Simulate the database's bytewise ordering rather than the runtime locale.
       rows = rows.map((row) => missingRelevance ? { ...row, relevance: 5 } : row)
-        .sort(compareNewsByDateAndRelevance);
+        .sort((a, b) => compareNewsByDateAndRelevance(a, b, "desc", (a, b) =>
+          Buffer.compare(Buffer.from(a.title), Buffer.from(b.title)) || a.id.localeCompare(b.id)
+        ));
       return rows.slice(read.offset ?? 0, (read.offset ?? 0) + (read.limit ?? rows.length));
     };
     const chain = {
       where: (where?: SQL) => { read.where = where; return chain; },
-      orderBy: () => chain,
+      orderBy: (...order: SQL[]) => { read.order = order; return chain; },
       limit: (limit: number) => { read.limit = limit; return chain; },
       offset: (offset: number) => { read.offset = offset; return chain; },
       then: (resolve: (value: unknown) => unknown, reject: (error: unknown) => unknown) =>
@@ -58,6 +63,7 @@ mock.module("@/db", () => ({ ...schema, db: { select } }));
 const { GET } = await import("../src/app/api/v1/news/route");
 beforeEach(() => {
   reads.length = 0;
+  curatedRows = curated;
   missingRelevance = false;
   failure = undefined;
 });
@@ -117,4 +123,28 @@ test("a huge offset returns the real total without loading entire source tables"
   });
   expect(reads).toHaveLength(2);
   expect(reads.every((read) => read.count)).toBe(true);
+});
+
+test("adjacent pages preserve the database order for tied dates and relevance", async () => {
+  const date = new Date("2026-12-09T08:00:00Z");
+  curatedRows = [
+    { id: "c4", title: "Éclair", date, relevance: 9 },
+    { id: "c3", title: "zebra", date, relevance: 9 },
+    { id: "c2", title: "Zebra", date, relevance: 9 },
+    { id: "c1", title: "Zebra", date, relevance: 9 },
+  ];
+
+  const first = await getPage("limit=2");
+  const second = await getPage("limit=2&offset=2");
+
+  expect(first.data.map((item: Item) => item.id)).toEqual(["c1", "c2"]);
+  expect(second.data.map((item: Item) => item.id)).toEqual(["c3", "c4"]);
+  for (const { order } of reads.filter((read) => !read.count)) {
+    const sortKeys = order?.slice(-3).map((field) => dialect.sqlToQuery(field).sql);
+    expect(sortKeys).toEqual([
+      expect.stringContaining("date_trunc('milliseconds',"),
+      expect.stringContaining('"title" collate "C" asc'),
+      expect.stringContaining('"id" collate "C" asc'),
+    ]);
+  }
 });

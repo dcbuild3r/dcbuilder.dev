@@ -1,8 +1,32 @@
 import { announcements, blogPosts, curatedLinks, db } from "@/db";
-import { asc, count, desc, eq, SQL, sql } from "drizzle-orm";
+import { asc, count, desc, eq, type Column, SQL, sql } from "drizzle-orm";
 import { isMissingColumnError } from "@/lib/db-schema-compat";
 
 type WhereClause = SQL | undefined;
+
+type NewsListParams = {
+  whereClause?: WhereClause;
+  limit: number;
+  offset: number;
+  forMergedFeed?: boolean;
+};
+
+function newsListOrder(
+  { date, relevance, title, id }: { date: Column; relevance: Column; title: Column; id: Column },
+  forMergedFeed: boolean,
+  hasRelevance: boolean
+) {
+  const dateOrder = forMergedFeed ? sql`date_trunc('milliseconds', ${date})` : date;
+  const titleOrder = forMergedFeed ? sql`${title} collate "C"` : title;
+  const idOrder = forMergedFeed ? sql`${id} collate "C"` : id;
+
+  return [
+    ...(hasRelevance ? [desc(sql`date_trunc('day', ${date})`), desc(relevance)] : []),
+    desc(dateOrder),
+    asc(titleOrder),
+    asc(idOrder),
+  ];
+}
 
 export async function countNewsItems(announcementWhereClause: WhereClause) {
   const [[curated], [announce]] = await Promise.all([
@@ -12,25 +36,15 @@ export async function countNewsItems(announcementWhereClause: WhereClause) {
   return { curatedCount: curated.count, announcementsCount: announce.count };
 }
 
-export async function listCuratedLinksCompat(params: {
-  whereClause?: WhereClause;
-  limit: number;
-  offset: number;
-}) {
-  const { whereClause, limit, offset } = params;
+export async function listCuratedLinksCompat(params: NewsListParams) {
+  const { whereClause, limit, offset, forMergedFeed = false } = params;
 
   try {
     return await db
       .select()
       .from(curatedLinks)
       .where(whereClause)
-      .orderBy(
-        desc(sql`date_trunc('day', ${curatedLinks.date})`),
-        desc(curatedLinks.relevance),
-        desc(curatedLinks.date),
-        asc(curatedLinks.title),
-        asc(curatedLinks.id)
-      )
+      .orderBy(...newsListOrder(curatedLinks, forMergedFeed, true))
       .limit(limit)
       .offset(offset);
   } catch (error) {
@@ -56,7 +70,7 @@ export async function listCuratedLinksCompat(params: {
       })
       .from(curatedLinks)
       .where(whereClause)
-      .orderBy(desc(curatedLinks.date), asc(curatedLinks.title), asc(curatedLinks.id))
+      .orderBy(...newsListOrder(curatedLinks, forMergedFeed, false))
       .limit(limit)
       .offset(offset);
 
@@ -110,25 +124,15 @@ export async function getCuratedLinkByIdCompat(id: string) {
   }
 }
 
-export async function listAnnouncementsCompat(params: {
-  whereClause?: WhereClause;
-  limit: number;
-  offset: number;
-}) {
-  const { whereClause, limit, offset } = params;
+export async function listAnnouncementsCompat(params: NewsListParams) {
+  const { whereClause, limit, offset, forMergedFeed = false } = params;
 
   try {
     return await db
       .select()
       .from(announcements)
       .where(whereClause)
-      .orderBy(
-        desc(sql`date_trunc('day', ${announcements.date})`),
-        desc(announcements.relevance),
-        desc(announcements.date),
-        asc(announcements.title),
-        asc(announcements.id)
-      )
+      .orderBy(...newsListOrder(announcements, forMergedFeed, true))
       .limit(limit)
       .offset(offset);
   } catch (error) {
@@ -155,7 +159,7 @@ export async function listAnnouncementsCompat(params: {
       })
       .from(announcements)
       .where(whereClause)
-      .orderBy(desc(announcements.date), asc(announcements.title), asc(announcements.id))
+      .orderBy(...newsListOrder(announcements, forMergedFeed, false))
       .limit(limit)
       .offset(offset);
 
