@@ -34,11 +34,18 @@ export async function getJobsFromDB(): Promise<Job[]> {
   return dbJobs.map((job) => mapJobRowToJob(job, featuredPortfolioJobCompanies));
 }
 
-export const getPublicJobsFromDB = cachePublicData(
-  ["jobs"],
-  getJobsFromDB,
-  ["jobs"],
-);
+// Next includes the loader's source in unstable_cache keys. Page and OG image
+// bundles minify it differently. Bound functions stringify identically, so both
+// routes share the explicit versioned key and arguments even during a DB outage.
+function cacheListing<Args extends unknown[], Result>(
+  key: "job" | "jobs" | "candidate" | "candidates",
+  loader: (...args: Args) => Promise<Result>,
+  tag: "jobs" | "candidates",
+) {
+  return cachePublicData([key, "v1"], loader.bind(null), [tag]);
+}
+
+export const getPublicJobsFromDB = cacheListing("jobs", getJobsFromDB, "jobs");
 
 type JobRow = {
   id: string;
@@ -469,11 +476,7 @@ export async function getCandidatesFromDB(): Promise<Candidate[]> {
   }));
 }
 
-export const getPublicCandidatesFromDB = cachePublicData(
-  ["candidates"],
-  getCandidatesFromDB,
-  ["candidates"],
-);
+export const getPublicCandidatesFromDB = cacheListing("candidates", getCandidatesFromDB, "candidates");
 
 // Fetch curated links from database
 export async function getCuratedLinksFromDB(): Promise<CuratedLink[]> {
@@ -528,11 +531,7 @@ export async function getCandidateById(id: string) {
   return candidate;
 }
 
-export const getPublicCandidateById = cachePublicData(
-  ["candidate"],
-  getCandidateById,
-  ["candidates"],
-);
+export const getPublicCandidateById = cacheListing("candidate", getCandidateById, "candidates");
 
 // Get a single job by ID
 export async function getJobById(id: string) {
@@ -544,11 +543,7 @@ export async function getJobById(id: string) {
   return job;
 }
 
-export const getPublicJobById = cachePublicData(
-  ["job"],
-  getJobById,
-  ["jobs"],
-);
+export const getPublicJobById = cacheListing("job", getJobById, "jobs");
 
 // Get the base URL for the current environment (handles Vercel preview deployments)
 export function getBaseUrl() {

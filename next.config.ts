@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-bots';
 
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'" },
@@ -14,6 +15,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   allowedDevOrigins: ['127.0.0.1'],
   poweredByHeader: false,
+  // This option replaces Next's list. Preserve its crawlers and include preview agents
+  // that only read <head>, including Telegram clients without the Twitterbot suffix.
+  htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|TelegramBot|iMessage|meta-externalfetcher|Bluesky Cardyb`, 'i'),
   async headers() {
     const publicPageHeaders = [
       ...securityHeaders,
@@ -42,8 +46,9 @@ const nextConfig: NextConfig = {
       { source: '/jobs/:path((?!rss\\.xml/?$).*)', headers: uncachedPageHeaders },
       { source: '/portfolio', headers: uncachedPageHeaders },
       { source: '/portfolio/:path((?!rss\\.xml/?$).*)', headers: uncachedPageHeaders },
-      { source: '/candidates', headers: publicPageHeaders },
-      { source: '/candidates/:path((?!rss\\.xml/?$).*)', headers: publicPageHeaders },
+      // A cached browser response can stream metadata after </head> even for crawlers.
+      { source: '/candidates', headers: uncachedPageHeaders },
+      { source: '/candidates/:path((?!rss\\.xml/?$).*)', headers: uncachedPageHeaders },
       { source: '/blog', headers: uncachedPageHeaders },
       { source: '/blog/:path((?!rss\\.xml/?$).*)', headers: uncachedPageHeaders },
       { source: '/about', headers: publicPageHeaders },

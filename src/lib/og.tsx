@@ -1,11 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { OG_CONTENT_TYPE, OG_SIZE } from "@/lib/site";
 
-export const OG_SIZE = { width: 1200, height: 630 };
-export const OG_CONTENT_TYPE = "image/png";
-
-export type OgBadge = "Hot" | "Featured" | "New";
+export { OG_CONTENT_TYPE, OG_SIZE };
 
 export type OgSpec =
 	| { kind: "site" }
@@ -18,8 +16,6 @@ export type OgSpec =
 			company: string;
 			logoUrl?: string;
 			meta: string[];
-			tags: string[];
-			badges: OgBadge[];
 			affiliation: string;
 	  }
 	| {
@@ -58,9 +54,10 @@ async function pngDataUri(name: string) {
 }
 
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif"];
+const CONVERT_TO_PNG = ["image/svg+xml", "image/webp", "image/avif"];
 
-// Satori cannot decode webp/svg and a failed remote fetch would 500 the card, so
-// remote images are inlined here and dropped (initial tile) when unusable.
+// Inline photos and logos so a fetch failure can fall back to the initial tile.
+// Rasterize formats Satori cannot reliably decode at twice the tile resolution.
 async function inlineImage(url?: string): Promise<string | undefined> {
 	if (!url) return undefined;
 	try {
@@ -73,7 +70,16 @@ async function inlineImage(url?: string): Promise<string | undefined> {
 		}
 		const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
 		const type = res.headers.get("content-type")?.split(";")[0].trim() ?? "";
-		if (!res.ok || !IMAGE_TYPES.includes(type)) return undefined;
+		if (!res.ok) return undefined;
+		if (CONVERT_TO_PNG.includes(type)) {
+			const { default: sharp } = await import("sharp");
+			const png = await sharp(Buffer.from(await res.arrayBuffer()), { limitInputPixels: 25_000_000 })
+				.resize(336, 336, { fit: "inside" })
+				.png()
+				.toBuffer();
+			return `data:image/png;base64,${png.toString("base64")}`;
+		}
+		if (!IMAGE_TYPES.includes(type)) return undefined;
 		return `data:${type};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}`;
 	} catch {
 		return undefined;

@@ -16,6 +16,41 @@ test("homepage exposes its social card to crawlers", async ({ request }) => {
 	expect(image.headers()["content-type"]).toBe("image/png");
 });
 
+for (const { path, title, imagePath, agent } of [
+	{
+		path: "/candidates?candidate=test-candidate-1",
+		title: "Alice Test | Senior Protocol Engineer",
+		imagePath: "/candidates/test-candidate-1/opengraph-image",
+		agent: "TelegramBot (like TwitterBot)",
+	},
+	{
+		path: "/jobs?job=test-job-1",
+		title: "Senior Software Engineer at Test Company Alpha",
+		imagePath: "/jobs/test-job-1/opengraph-image",
+		agent: "TelegramBot/1.0",
+	},
+]) {
+	test(`listing preview for ${path} is in the initial head`, async ({ request }) => {
+		const response = await request.get(path, { headers: { "User-Agent": agent } });
+		expect(response.ok()).toBe(true);
+		const head = load((await response.text()).split("</head>")[0]);
+		expect(head('meta[property="og:url"]').attr("content")).toBe(SITE_URL + path);
+		for (const [attribute, prefix] of [["property", "og"], ["name", "twitter"]]) {
+			const content = (key: string) => head(`meta[${attribute}="${prefix}:${key}"]`).attr("content");
+			expect(content("title")).toBe(title);
+			expect(content("image")).toBe(SITE_URL + imagePath);
+			expect(content("image:alt")).toBe(title);
+		}
+		expect(head('meta[property="og:image:width"]').attr("content")).toBe("1200");
+		expect(head('meta[property="og:image:height"]').attr("content")).toBe("630");
+		const image = await request.get(imagePath);
+		expect(image.ok()).toBe(true);
+		expect(image.headers()["content-type"]).toBe("image/png");
+		const png = await image.body();
+		expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+	});
+}
+
 test("home page loads and nav is visible", async ({ page }) => {
 	await page.goto("/");
 	await expect(page.getByRole("link", { name: "dcbuilder.eth" })).toBeVisible();

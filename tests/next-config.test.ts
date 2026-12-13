@@ -89,9 +89,14 @@ describe("production response hardening", () => {
     }
   });
 
-  test("does not cache transient jobs page failures as valid empty boards", async () => {
+  test.each([
+    "/jobs?job=example",
+    "/jobs/example",
+    "/candidates?candidate=example",
+    "/candidates/example",
+  ])("keeps browser HTML out of the crawler cache for %s", async (path) => {
     const { headers } = await unstable_getResponseFromNextConfig({
-      url: "https://dcbuilder.dev/jobs/example",
+      url: `https://dcbuilder.dev${path}`,
       nextConfig,
     });
 

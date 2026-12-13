@@ -4,12 +4,13 @@ import Link from "next/link";
 import { cachePublicData } from "@/lib/public-cache";
 import { withDataFallback } from "@/lib/resilient-data";
 import { JobsGrid } from "@/components/JobsGrid";
-import { getPublicJobsFromDB, getPublicJobById, getJobRolesWithFallback, getJobTagsWithFallback } from "@/lib/data";
+import { getPublicJobsFromDB, getJobRolesWithFallback, getJobTagsWithFallback } from "@/lib/data";
 import { JobsHelpText } from "@/components/jobs/JobsHelpText";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { JOBS_PAGE } from "@/data/page-content";
-import { pageMetadata, summarize, withImage } from "@/lib/seo";
-import { SITE_URL } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
+import { getJobOpenGraphData } from "@/lib/job-open-graph";
+import { jobMetadata } from "@/lib/listing-metadata";
 
 // Force dynamic rendering since we need database access
 export const dynamic = "force-dynamic";
@@ -22,17 +23,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 	const { job: jobId } = await searchParams;
 
 	if (jobId) {
-		const job = await withDataFallback("jobs.metadata", getPublicJobById(jobId), null);
+		const job = await getJobOpenGraphData(jobId);
 		if (job) {
-			const description = summarize(job.description || `${job.title} position at ${job.company}`);
-			return withImage(
-				pageMetadata({
-					title: `${job.title} at ${job.company}`,
-					description,
-					path: `/jobs?job=${job.id}`,
-				}),
-				`${SITE_URL}/jobs/${job.id}/opengraph-image`,
-			);
+			return jobMetadata(job);
 		}
 	}
 

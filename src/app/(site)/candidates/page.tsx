@@ -2,10 +2,10 @@ import { Metadata } from "next";
 import { CandidatesGrid } from "@/components/CandidatesGrid";
 import { CandidatesHeader } from "@/components/candidates/CandidatesHeader";
 import { getPublicCandidatesFromDB } from "@/lib/data";
-import { pageMetadata, summarize, withImage } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { getCandidateOpenGraphData } from "@/lib/candidate-open-graph";
 import { withDataFallback } from "@/lib/resilient-data";
-import { SITE_URL } from "@/lib/site";
+import { candidateMetadata } from "@/lib/listing-metadata";
 
 // Force dynamic rendering (uses useSearchParams in CandidatesGrid)
 export const dynamic = "force-dynamic";
@@ -20,14 +20,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 	if (candidateId) {
 		const candidate = await getCandidateOpenGraphData(candidateId);
 		if (candidate) {
-			return withImage(
-				pageMetadata({
-					title: `${candidate.name} | Candidates`,
-					description: summarize(candidate.summary || `${candidate.name} - ${candidate.title || "Candidate"}`),
-					path: `/candidates?candidate=${candidate.id}`,
-				}),
-				`${SITE_URL}/candidates/${candidate.id}/opengraph-image`,
-			);
+			return candidateMetadata(candidate);
 		}
 	}
 

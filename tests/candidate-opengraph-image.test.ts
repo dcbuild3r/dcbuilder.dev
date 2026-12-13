@@ -24,7 +24,8 @@ describe("candidate opengraph image", () => {
 		}));
 
 		mock.module("@/lib/data", () => ({
-			getCandidateById: async () => ({
+			getPublicCandidatesFromDB: async () => [],
+			getPublicCandidateById: async () => ({
 				id: "square-image-candidate",
 				name: "Square Image Candidate",
 				title: "Protocol Engineer",
@@ -61,7 +62,8 @@ describe("candidate opengraph image", () => {
 		}));
 
 		mock.module("@/lib/data", () => ({
-			getCandidateById: async () => {
+			getPublicCandidatesFromDB: async () => [],
+			getPublicCandidateById: async () => {
 				throw new Error("database unavailable");
 			},
 		}));
