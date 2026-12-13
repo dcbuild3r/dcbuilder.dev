@@ -162,6 +162,23 @@ test.describe("Homepage", () => {
     await expect(page.getByRole("heading", { name: "Angel Investing", exact: true })).toBeVisible();
   });
 
+  test("keeps the introduction readable on narrow screens", async ({ page }) => {
+    await page.goto("/");
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(() => document.fonts.ready);
+      const panel = page.locator(".home-hero-panel");
+      await expect(panel).toBeVisible();
+      expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+      const blog = await page.getByRole("link", { name: "Read the blog" }).boundingBox();
+      const portfolio = await panel.getByRole("link", { name: "View portfolio" }).boundingBox();
+      expect(blog!.height).toBeGreaterThanOrEqual(44);
+      expect(portfolio!.height).toBeGreaterThanOrEqual(44);
+      if (width === 390) expect(blog!.y).toBeCloseTo(portfolio!.y);
+      else expect(portfolio!.y).toBeGreaterThan(blog!.y);
+    }
+  });
+
   test("mobile navigation covers the page with an opaque surface", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");

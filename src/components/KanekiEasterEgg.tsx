@@ -71,10 +71,7 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
       }}
     >
       <div ref={intro} className="home-hero-panel min-w-0 rounded-[1.75em] p-5 sm:p-[1.5em]">
-        <p className="mb-[1.43em] font-mono text-[0.875em] font-semibold uppercase tracking-[0.14em] text-ink">
-          Researcher, engineer, angel investor
-        </p>
-        <h1 className="text-[clamp(2.35rem,10vw,2.8rem)] font-semibold leading-[0.92] tracking-[-0.065em] text-ink sm:text-[clamp(2.8rem,6vw,5.4em)]">
+        <h1 className="text-[clamp(2rem,12vw,3.8rem)] font-semibold leading-[0.92] tracking-[-0.065em] text-ink sm:text-[clamp(2.8rem,6vw,5.4em)]">
           <button
             ref={title}
             type="button"
@@ -86,6 +83,9 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
             dcbuilder.eth
           </button>
         </h1>
+        <p className="mt-3 text-base font-medium text-body sm:text-[1.125em]">
+          Researcher, engineer, angel investor
+        </p>
         {children}
       </div>
       <div id={artworkId} ref={artwork} className="kaneki-artwork" hidden={!revealed}>

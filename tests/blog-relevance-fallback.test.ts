@@ -14,6 +14,33 @@ describe("getAllPosts relevance fallback", () => {
     mock.restore();
   });
 
+  test("limits both homepage queries to three posts on the compatibility path", async () => {
+    const limits: number[] = [];
+    mock.module("@/db", () => ({
+      ...dbTableExportPlaceholders,
+      blogPosts: {},
+      db: {
+        select: (selection?: Record<string, unknown>) => ({
+          from: () => ({
+            where: () => ({
+              orderBy: () => ({
+                limit: async (count: number) => {
+                  limits.push(count);
+                  if (!selection) throw createMissingRelevanceError("blog_posts");
+                  return [];
+                },
+              }),
+            }),
+          }),
+        }),
+      },
+    }));
+
+    const { getPublicHomePosts } = await import(`../src/lib/blog?home-limit=${Date.now()}`);
+    expect(await getPublicHomePosts()).toEqual([]);
+    expect(limits).toEqual([3, 3]);
+  });
+
   test("falls back to default relevance when blog_posts.relevance is missing", async () => {
     const blogPosts = {
       __table: "blog_posts",
