@@ -45,6 +45,10 @@ describe("production response hardening", () => {
 
     const rules = await nextConfig.headers?.();
     const globalRule = rules?.find((rule) => rule.source === "/:path*");
+    expect(globalRule?.headers).toContainEqual({
+      key: "Content-Security-Policy",
+      value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
+    });
     const headerNames = globalRule?.headers.map((header) => header.key);
 
     expect(headerNames).toEqual(

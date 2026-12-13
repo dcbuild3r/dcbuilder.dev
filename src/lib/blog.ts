@@ -72,7 +72,7 @@ export function formatBlogDate(dateString: string): string {
   }).format(parsed);
 }
 
-async function listPosts(limit?: number): Promise<BlogPostMeta[]> {
+export async function getAllPosts(limit?: number): Promise<BlogPostMeta[]> {
   try {
     const query = db
       .select()
@@ -84,7 +84,7 @@ async function listPosts(limit?: number): Promise<BlogPostMeta[]> {
         desc(blogPosts.date)
       );
 
-    const posts = await (limit ? query.limit(limit) : query);
+    const posts = await (limit === undefined ? query : query.limit(limit));
     return posts.map((post) => ({
       slug: post.slug,
       title: post.title,
@@ -120,7 +120,7 @@ async function listPosts(limit?: number): Promise<BlogPostMeta[]> {
           .where(eq(blogPosts.published, true))
           .orderBy(desc(blogPosts.date));
 
-        const posts = await (limit ? query.limit(limit) : query);
+        const posts = await (limit === undefined ? query : query.limit(limit));
         return posts.map((post) => ({
           slug: post.slug,
           title: post.title,
@@ -145,13 +145,9 @@ async function listPosts(limit?: number): Promise<BlogPostMeta[]> {
   }
 }
 
-export function getAllPosts() {
-  return listPosts();
-}
-
-export const getLatestPosts = cachePublicData(
-  ["blog-latest-three"],
-  () => listPosts(3),
+export const getPublicHomePosts = cachePublicData(
+  ["blog-posts", "home"],
+  () => getAllPosts(3),
   ["blog"],
 );
 

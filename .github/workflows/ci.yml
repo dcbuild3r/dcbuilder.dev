@@ -1,6 +1,9 @@
 name: CI
 
 on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 5 * * *"
   push:
     branches: [master]
   pull_request:
@@ -10,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -19,6 +22,7 @@ env:
 
 jobs:
   quality:
+    if: github.event_name != 'schedule'
     name: Quality & Build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -41,6 +45,7 @@ jobs:
         run: bun run build
 
   migrations:
+    if: github.event_name != 'schedule'
     name: Migration Integrity
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -91,6 +96,7 @@ jobs:
         run: bun run audit
 
   e2e:
+    if: github.event_name != 'schedule'
     name: Browser Tests
     runs-on: ubuntu-24.04
     timeout-minutes: 20

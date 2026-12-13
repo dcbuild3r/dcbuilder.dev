@@ -16,7 +16,7 @@
     "test:unit": "bun run scripts/test-unit.ts",
     "test:e2e": "playwright test",
     "test:all": "bun run test:unit && bun run test:e2e",
-    "audit": "bun run scripts/audit-dependencies.ts",
+    "audit": "bun audit --audit-level=high",
     "newsletter:send-due": "bun run scripts/send-due-newsletters.ts",
     "db:generate": "bunx drizzle-kit generate --config drizzle.config.ts",
     "db:studio": "bunx drizzle-kit studio --config drizzle.config.ts",

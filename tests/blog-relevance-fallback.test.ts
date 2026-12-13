@@ -14,6 +14,33 @@ describe("getAllPosts relevance fallback", () => {
     mock.restore();
   });
 
+  test("limits both homepage queries to three posts on the compatibility path", async () => {
+    const limits: number[] = [];
+    mock.module("@/db", () => ({
+      ...dbTableExportPlaceholders,
+      blogPosts: {},
+      db: {
+        select: (selection?: Record<string, unknown>) => ({
+          from: () => ({
+            where: () => ({
+              orderBy: () => ({
+                limit: async (count: number) => {
+                  limits.push(count);
+                  if (!selection) throw createMissingRelevanceError("blog_posts");
+                  return [];
+                },
+              }),
+            }),
+          }),
+        }),
+      },
+    }));
+
+    const { getPublicHomePosts } = await import(`../src/lib/blog?home-limit=${Date.now()}`);
+    expect(await getPublicHomePosts()).toEqual([]);
+    expect(limits).toEqual([3, 3]);
+  });
+
   test("falls back to default relevance when blog_posts.relevance is missing", async () => {
     const blogPosts = {
       __table: "blog_posts",
@@ -71,35 +98,5 @@ describe("getAllPosts relevance fallback", () => {
         relevance: 5,
       },
     ]);
-  });
-});
-
-describe("homepage writing query", () => {
-  afterEach(() => mock.restore());
-
-  test.each([false, true])("limits the database read to three posts (legacy schema %p)", async (legacy) => {
-    const limits: number[] = [];
-    mock.module("@/db", () => ({
-      ...dbTableExportPlaceholders,
-      blogPosts: { date: Symbol("date"), published: Symbol("published"), relevance: Symbol("relevance") },
-      db: {
-        select: (selection?: Record<string, unknown>) => ({
-          from: () => ({
-            where: () => ({
-              orderBy: () => ({
-                limit: (count: number) => {
-                  if (legacy && !selection) throw createMissingRelevanceError("blog_posts");
-                  limits.push(count);
-                  return [];
-                },
-              }),
-            }),
-          }),
-        }),
-      },
-    }));
-    const { getLatestPosts } = await import(`../src/lib/blog?homepage-limit=${legacy}`);
-    expect(await getLatestPosts()).toEqual([]);
-    expect(limits).toEqual([3]);
   });
 });

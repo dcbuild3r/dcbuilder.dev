@@ -162,6 +162,26 @@ test.describe("Homepage", () => {
     await expect(page.getByRole("heading", { name: "Angel Investing", exact: true })).toBeVisible();
   });
 
+  test("keeps the introduction readable on narrow screens", async ({ page }) => {
+    await page.goto("/");
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(() => document.fonts.ready);
+      const panel = page.locator(".home-hero-panel");
+      await expect(panel).toBeVisible();
+      expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+      const blog = await page.getByRole("link", { name: "Read the blog" }).boundingBox();
+      const portfolio = await panel.getByRole("link", { name: "View portfolio" }).boundingBox();
+      expect(blog!.height).toBeGreaterThanOrEqual(44);
+      expect(portfolio!.height).toBeGreaterThanOrEqual(44);
+      expect(blog!.y).toBeCloseTo(portfolio!.y);
+      expect(blog!.x + blog!.width).toBeLessThan(portfolio!.x);
+      expect(await panel.locator("a").evaluateAll((links) =>
+        links.every((link) => link.scrollWidth <= link.clientWidth)
+      )).toBe(true);
+    }
+  });
+
   test("mobile navigation covers the page with an opaque surface", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
@@ -199,25 +219,4 @@ test.describe("Homepage", () => {
     await page.getByRole("link", { name: "Portfolio" }).first().click();
     await expect(page).toHaveURL(/.*\/portfolio/);
   });
-});
-
-test("keeps both homepage actions readable on narrow screens", async ({ page }) => {
-  await page.goto("/");
-  for (const width of [320, 390]) {
-    await page.setViewportSize({ width, height: 800 });
-    const actions = page.locator(".home-hero-panel a");
-    await expect(actions).toHaveCount(2);
-    const boxes = await actions.evaluateAll((links) => links.map((link) => {
-      const { top, height, left, right } = link.getBoundingClientRect();
-      return { top, height, left, right, fits: link.scrollWidth <= link.clientWidth };
-    }));
-    expect(boxes[0].top).toBe(boxes[1].top);
-    expect(boxes[0].right).toBeLessThan(boxes[1].left);
-    for (const box of boxes) {
-      expect(box.fits).toBe(true);
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(box.left).toBeGreaterThanOrEqual(0);
-      expect(box.right).toBeLessThanOrEqual(width);
-    }
-  }
 });

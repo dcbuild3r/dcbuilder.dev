@@ -5,19 +5,19 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 4
     groups:
-      react:
-        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
-      next:
-        patterns: ["next", "eslint-config-next"]
-      tailwind:
-        patterns: ["tailwindcss", "@tailwindcss/*"]
-      development-patches:
+      development-tools:
         dependency-type: development
-        update-types: ["patch"]
+        update-types: [minor, patch]
+      react-next:
+        patterns: ["react", "react-dom", "next", "eslint-config-next"]
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
       day: monday
+    groups:
+      actions:
+        patterns: ["*"]

@@ -307,6 +307,6 @@ Want to create your own version? See [CLONE.md](./CLONE.md) for a complete setup
 
 Telegram: [@dc_builder](https://t.me/dc_builder)
 
-## Site maintenance
+## Ongoing maintenance
 
-See the [maintenance guide](docs/site-maintenance.md) for security checks, dependency updates, monitoring and recovery.
+See [Maintenance](MAINTENANCE.md) for dependency updates, CI, release checks and recovery. See the [operations guide](docs/site-maintenance.md) for site monitoring and performance checks.

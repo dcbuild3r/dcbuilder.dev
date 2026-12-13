@@ -10,7 +10,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SECTIONS } from "@/data/home";
 import { EPICENTER, PORTAL } from "@/data/projects";
-import { formatBlogDate, getLatestPosts } from "@/lib/blog";
+import { formatBlogDate, getPublicHomePosts } from "@/lib/blog";
 import { getInvestmentLogoVariants, getInvestmentTile } from "@/lib/investment-branding";
 import { getCandidateCount, getInvestments, getJobCountsByCompany } from "@/lib/portfolio-data";
 import { withDataFallback } from "@/lib/resilient-data";
@@ -194,7 +194,7 @@ export default async function Home() {
 }
 
 async function LatestPosts() {
-  const posts = await withDataFallback("home.posts", getLatestPosts(), null, homeDataTimeout);
+  const posts = await withDataFallback("home.posts", getPublicHomePosts(), null, homeDataTimeout);
   if (!posts?.length) {
     return <p className="text-body">{posts === null ? "Latest posts are temporarily unavailable." : "No posts published yet."}</p>;
   }
