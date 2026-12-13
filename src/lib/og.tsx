@@ -53,6 +53,8 @@ async function pngDataUri(name: string) {
 	return `data:image/png;base64,${(await asset(name)).toString("base64")}`;
 }
 
+const TILE_SIZE = 284;
+const LOGO_SIZE = TILE_SIZE - 40;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif"];
 const CONVERT_TO_PNG = ["image/svg+xml", "image/webp", "image/avif"];
 
@@ -74,7 +76,7 @@ async function inlineImage(url?: string): Promise<string | undefined> {
 		if (CONVERT_TO_PNG.includes(type)) {
 			const { default: sharp } = await import("sharp");
 			const png = await sharp(Buffer.from(await res.arrayBuffer()), { limitInputPixels: 25_000_000 })
-				.resize(336, 336, { fit: "inside" })
+				.resize(TILE_SIZE * 2, TILE_SIZE * 2, { fit: "inside" })
 				.png()
 				.toBuffer();
 			return `data:image/png;base64,${png.toString("base64")}`;
@@ -138,7 +140,7 @@ function postTitleSize(len: number) {
 	return len <= 28 ? 104 : len <= 44 ? 84 : len <= 70 ? 64 : 52;
 }
 function nameTitleSize(len: number) {
-	return len <= 12 ? 92 : len <= 20 ? 76 : len <= 32 ? 60 : 48;
+	return len <= 11 ? 132 : len <= 15 ? 104 : len <= 24 ? 88 : len <= 34 ? 76 : len <= 46 ? 64 : 52;
 }
 
 function Eyebrow({ children }: { children: string }) {
@@ -175,16 +177,16 @@ function Mark({ avatar, label }: { avatar: string; label: string }) {
 }
 
 function Tile({ src, label, round }: { src?: string; label: string; round?: boolean }) {
-	const base = { width: 168, height: 168, flexShrink: 0, display: "flex" } as const;
+	const base = { width: TILE_SIZE, height: TILE_SIZE, flexShrink: 0, display: "flex" } as const;
 	if (src && round) {
 		// eslint-disable-next-line @next/next/no-img-element
-		return <img src={src} alt={label} width={168} height={168} style={{ ...base, borderRadius: 84, objectFit: "cover", border: `2px solid ${LINE}` }} />;
+		return <img src={src} alt={label} width={TILE_SIZE} height={TILE_SIZE} style={{ ...base, borderRadius: TILE_SIZE / 2, objectFit: "cover", border: `2px solid ${LINE}` }} />;
 	}
 	if (src) {
 		return (
-			<div style={{ ...base, boxSizing: "border-box", borderRadius: 32, border: `1px solid ${LINE}`, background: "#ffffff", padding: 16 }}>
+			<div style={{ ...base, boxSizing: "border-box", borderRadius: 44, border: `1px solid ${LINE}`, background: "#ffffff", padding: 20 }}>
 				{/* eslint-disable-next-line @next/next/no-img-element */}
-				<img src={src} alt={label} width={136} height={136} style={{ objectFit: "contain", borderRadius: 16 }} />
+				<img src={src} alt={label} width={LOGO_SIZE} height={LOGO_SIZE} style={{ objectFit: "contain", borderRadius: 16 }} />
 			</div>
 		);
 	}
@@ -194,10 +196,10 @@ function Tile({ src, label, round }: { src?: string; label: string; round?: bool
 				...base,
 				alignItems: "center",
 				justifyContent: "center",
-				borderRadius: round ? 84 : 32,
+				borderRadius: round ? TILE_SIZE / 2 : 44,
 				background: "#f5f5f5",
 				border: `1px solid ${LINE}`,
-				fontSize: 80,
+				fontSize: 132,
 				fontWeight: 600,
 				color: TEAL,
 			}}
@@ -217,13 +219,13 @@ function EntityCard(props: {
 	label: string;
 }) {
 	return (
-		<Card>
+		<Card style={{ padding: 52 }}>
 			<TopRow eyebrow={props.eyebrow}>
 				<Mark avatar={props.avatar} label={props.label} />
 			</TopRow>
 			<div style={{ display: "flex", alignItems: "center", gap: 40 }}>
 				{props.tile}
-				<div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0, maxWidth: 864 }}>
+				<div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0, flex: 1 }}>
 					<div
 						style={{
 							display: "block",
@@ -237,7 +239,15 @@ function EntityCard(props: {
 						{props.title}
 					</div>
 					{props.subtitle && (
-						<div style={{ display: "block", lineClamp: 1, fontSize: 40, lineHeight: 1.2, color: TEAL }}>
+						<div style={{
+							display: "block",
+							lineClamp: 2,
+							fontSize: props.subtitle.length <= 24 ? 60 : props.subtitle.length <= 40 ? 52 : 44,
+							fontWeight: 600,
+							letterSpacing: "-0.035em",
+							lineHeight: 1.1,
+							color: TEAL,
+						}}>
 							{props.subtitle}
 						</div>
 					)}
