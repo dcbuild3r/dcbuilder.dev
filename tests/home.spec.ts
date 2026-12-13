@@ -174,8 +174,11 @@ test.describe("Homepage", () => {
       const portfolio = await panel.getByRole("link", { name: "View portfolio" }).boundingBox();
       expect(blog!.height).toBeGreaterThanOrEqual(44);
       expect(portfolio!.height).toBeGreaterThanOrEqual(44);
-      if (width === 390) expect(blog!.y).toBeCloseTo(portfolio!.y);
-      else expect(portfolio!.y).toBeGreaterThan(blog!.y);
+      expect(blog!.y).toBeCloseTo(portfolio!.y);
+      expect(blog!.x + blog!.width).toBeLessThan(portfolio!.x);
+      expect(await panel.locator("a").evaluateAll((links) =>
+        links.every((link) => link.scrollWidth <= link.clientWidth)
+      )).toBe(true);
     }
   });
 

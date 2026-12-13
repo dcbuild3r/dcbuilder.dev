@@ -1,0 +1,36 @@
+name: Site maintenance
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "19 6 * * *"
+
+permissions: {}
+
+jobs:
+  public-pages:
+    if: github.repository == 'dcbuild3r/dcbuilder.dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check homepage and RSS content
+        shell: bash
+        run: |
+          set -euo pipefail
+          check_page() {
+            local url="$1" marker="$2" attempt
+            for attempt in 1 2 3; do
+              if curl --silent --show-error --fail --max-time 20 --connect-timeout 5 \
+                --output "$RUNNER_TEMP/response" --write-out 'HTTP %{response_code} in %{time_total}s\n' "$url" \
+                && grep -Fq "$marker" "$RUNNER_TEMP/response"; then
+                echo "Checked $url"
+                return 0
+              fi
+              if [ "$attempt" -lt 3 ]; then sleep 10; fi
+            done
+            echo "::error::Failed to load expected content at $url"
+            return 1
+          }
+          check_page https://dcbuilder.dev/ 'home-hero-panel'
+          check_page https://dcbuilder.dev/rss.xml '</rss>'

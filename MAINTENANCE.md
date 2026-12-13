@@ -10,11 +10,13 @@ GitHub runs the schedule and reads Dependabot configuration from the default bra
 
 ## Daily and weekly
 
+The Site maintenance workflow checks the live homepage and RSS daily at 06:19 UTC. See [site operations](docs/site-maintenance.md) for monitoring and recovery.
+
 CI runs a frozen install and `bun run audit` daily at 05:37 UTC and as part of pull request checks. A registry error also fails the job. Inspect the error and retry outages. For a high or critical advisory, identify the affected dependency chain and prioritize a tested fix.
 
-On Mondays, Dependabot checks Bun and GitHub Actions. Review patch and minor groups first. Check major updates separately against release notes. Keep the Bun version in package.json and CI aligned. Review changes to install scripts, trusted dependencies and action permissions. Keep actions pinned to full commit hashes.
+On Mondays, Dependabot checks Bun and GitHub Actions. Review patch and minor groups first. Check major updates separately against release notes. CI reads the Bun version from package.json. Review changes to install scripts, trusted dependencies and action permissions. Keep actions pinned to full commit hashes.
 
-Run locally with Bun 1.4.3 from the repository root.
+Run locally with Bun 1.4.5 from the repository root.
 
 ```sh
 bun install --frozen-lockfile

@@ -309,4 +309,4 @@ Telegram: [@dc_builder](https://t.me/dc_builder)
 
 ## Ongoing maintenance
 
-See [Maintenance](MAINTENANCE.md) for dependency updates, CI, release checks and recovery.
+See [Maintenance](MAINTENANCE.md) for dependency updates, CI, release checks and recovery. See the [operations guide](docs/site-maintenance.md) for site monitoring and performance checks.
