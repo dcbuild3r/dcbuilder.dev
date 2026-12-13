@@ -12,7 +12,7 @@ const audit = Bun.spawn(["bun", "audit", "--json"], {
 });
 
 const output = await new Response(audit.stdout).text();
-await audit.exited;
+const exitCode = await audit.exited;
 const jsonStart = output.indexOf("{");
 
 if (jsonStart < 0) {
@@ -21,15 +21,20 @@ if (jsonStart < 0) {
 }
 
 const report = JSON.parse(output.slice(jsonStart)) as AuditReport;
-const critical = Object.entries(report).flatMap(([dependency, advisories]) =>
+if (exitCode > 1 || (exitCode !== 0 && Object.keys(report).length === 0)) {
+  console.error("[audit] Dependency scan failed.");
+  process.exit(1);
+}
+
+const blocking = Object.entries(report).flatMap(([dependency, advisories]) =>
   advisories
-    .filter((advisory) => advisory.severity === "critical")
+    .filter((advisory) => advisory.severity === "critical" || advisory.severity === "high")
     .map((advisory) => ({ dependency, ...advisory })),
 );
 
-if (critical.length > 0) {
-  console.error(`[audit] Found ${critical.length} critical dependency advisories:`);
-  for (const advisory of critical) {
+if (blocking.length > 0) {
+  console.error(`[audit] Found ${blocking.length} high or critical dependency advisories:`);
+  for (const advisory of blocking) {
     console.error(`- ${advisory.dependency}: ${advisory.title ?? advisory.url ?? "unknown advisory"}`);
   }
   process.exit(1);
@@ -39,4 +44,4 @@ const advisoryCount = Object.values(report).reduce(
   (total, advisories) => total + advisories.length,
   0,
 );
-console.log(`[audit] No critical advisories (${advisoryCount} lower-severity advisories tracked).`);
+console.log(`[audit] No high or critical advisories (${advisoryCount} lower-severity advisories tracked).`);

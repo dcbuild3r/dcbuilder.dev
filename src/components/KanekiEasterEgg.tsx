@@ -71,10 +71,10 @@ export function KanekiEasterEgg({ children }: { children: ReactNode }) {
       }}
     >
       <div ref={intro} className="home-hero-panel min-w-0 rounded-[1.75em] p-5 sm:p-[1.5em]">
-        <p className="mb-[1.43em] font-mono text-[0.875em] font-semibold uppercase tracking-[0.14em] text-ink">
+        <p className="mb-[1em] text-[0.92em] font-medium text-body sm:mb-[1.43em] sm:font-mono sm:text-[0.875em] sm:font-semibold sm:uppercase sm:tracking-[0.14em] sm:text-ink">
           Researcher, engineer, angel investor
         </p>
-        <h1 className="text-[clamp(2.35rem,10vw,2.8rem)] font-semibold leading-[0.92] tracking-[-0.065em] text-ink sm:text-[clamp(2.8rem,6vw,5.4em)]">
+        <h1 className="text-[clamp(2.35rem,13vw,4rem)] font-semibold leading-[0.92] tracking-[-0.065em] text-ink sm:text-[clamp(2.8rem,6vw,5.4em)]">
           <button
             ref={title}
             type="button"

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -9,7 +10,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SECTIONS } from "@/data/home";
 import { EPICENTER, PORTAL } from "@/data/projects";
-import { formatBlogDate, getPublicAllPosts } from "@/lib/blog";
+import { formatBlogDate, getLatestPosts } from "@/lib/blog";
 import { getInvestmentLogoVariants, getInvestmentTile } from "@/lib/investment-branding";
 import { getCandidateCount, getInvestments, getJobCountsByCompany } from "@/lib/portfolio-data";
 import { withDataFallback } from "@/lib/resilient-data";
@@ -24,7 +25,7 @@ const card = "rounded-2xl border border-line bg-surface";
 const heroHeading = "mb-[0.5em] text-[1.25em] font-bold tracking-[-0.02em] text-ink";
 const heroText = "text-[1.03em] leading-[1.4] text-body";
 // em units: the hero scales with .home-hero-scale's viewport-driven font size.
-const heroButton = "min-h-[3.03em] gap-[0.69em] rounded-[0.83em] pl-[1.1em] pr-[1.24em] text-[0.906em]";
+const heroButton = "min-h-[max(44px,3.03em)] gap-1.5 rounded-[0.83em] px-2 text-[0.906em] sm:gap-[0.69em] sm:px-[1.2em]";
 const textLink = "inline-flex min-h-11 items-center text-[14.5px] font-medium text-accent";
 const stat = "block text-[56px] font-semibold leading-none tracking-[-0.05em]";
 
@@ -51,37 +52,22 @@ export const metadata = {
 
 export default async function Home() {
   await connection();
-  const [posts, investments, jobCounts, candidateCount] = await Promise.all([
-    withDataFallback("home.posts", getPublicAllPosts(), null, homeDataTimeout),
-    withDataFallback("home.investments", getInvestments(), null, homeDataTimeout),
-    withDataFallback("home.jobs", getJobCountsByCompany(), null, homeDataTimeout),
-    withDataFallback("home.candidates", getCandidateCount(), null, homeDataTimeout),
-  ]);
-
-  const latest = posts?.slice(0, 3) ?? [];
-  const featured = investments?.filter((i) => i.featured) ?? [];
-  const logos = featured
-    .map((i) => ({ title: i.title, logo: getInvestmentLogoVariants(i.title, i.logo), tile: getInvestmentTile(i.title) }))
-    .filter((l) => l.logo)
-    .slice(0, 12);
-  const openRoles = jobCounts ? Object.values(jobCounts).reduce((a, b) => a + b, 0) : null;
-
   return (
     <>
       <JsonLd data={personJsonLd()} />
       <section className="home-landing flex min-h-[calc(100dvh-64px)] items-center lg:min-h-[calc(100dvh-70px)]">
         <HomeGpuCanvas />
         <KanekiEasterEgg>
-            <div className="mt-[1.5em] flex flex-wrap gap-[0.75em]">
+            <div className="mt-[1.5em] grid grid-cols-2 gap-2 sm:flex sm:gap-3">
               <Link href="/blog" className={buttonClass({ className: heroButton })}>
-                <svg aria-hidden="true" className="size-[1.24em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg aria-hidden="true" className="hidden size-[1.24em] min-[380px]:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 20h9" />
                   <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
                 </svg>
                 Read the blog
               </Link>
-              <Link href="/portfolio" className={buttonClass({ className: heroButton })}>
-                <svg aria-hidden="true" className="size-[1.24em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <Link href="/portfolio" className={buttonClass({ variant: "secondary", className: heroButton })}>
+                <svg aria-hidden="true" className="hidden size-[1.24em] min-[380px]:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="3" y="3" width="7" height="7" rx="1.5" />
                   <rect x="14" y="3" width="7" height="7" rx="1.5" />
                   <rect x="3" y="14" width="7" height="7" rx="1.5" />
@@ -90,14 +76,13 @@ export default async function Home() {
                 View portfolio
               </Link>
             </div>
-            <div className="mt-[1.65em] grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-[1em]">
+            <div className="mt-[1.65em] grid min-[385px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-[1em]">
               <HeroList title={SECTIONS.research.title} items={SECTIONS.research.items} />
               <HeroList title={SECTIONS.engineering.title} items={SECTIONS.engineering.items} />
-              <section className="col-span-full">
+              <section className="col-span-full border-t border-line pt-[1.1em]">
                 <h2 className={heroHeading}>{SECTIONS.angelInvesting.title}</h2>
                 <p className={cn(heroText, "max-w-[34em]")}>
-                  Supporting teams building cool things in the areas of programmable cryptography, distributed
-                  systems, digital identity, AI, scalability, privacy, and more.
+                  I back teams working on programmable cryptography, distributed systems, digital identity, AI, scalability and privacy.
                 </p>
               </section>
             </div>
@@ -120,98 +105,30 @@ export default async function Home() {
             All posts
           </Link>
         </div>
-        {latest.length > 0 ? (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-4">
-            {latest.map((post) => (
-              <Link key={post.slug} href={`/blog/${post.slug}`} className={cn(card, "flex flex-col gap-3 p-6")}>
-                <span className="font-mono text-xs text-muted">
-                  {formatBlogDate(post.date)} · {post.readingTime} min
-                </span>
-                <span className="text-xl font-semibold leading-tight text-ink">{post.title}</span>
-                <span className="text-[14.5px] leading-[1.55] text-body">{post.description}</span>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <p className="text-body">{posts === null ? "Latest posts are temporarily unavailable." : "No posts published yet."}</p>
-        )}
+        <Suspense fallback={<p role="status" className="min-h-80 text-muted">Loading posts…</p>}>
+          <LatestPosts />
+        </Suspense>
       </section>
 
-      <section className="mx-auto max-w-[1200px] px-6 pt-[72px] pb-20">
+      <section className="mx-auto max-w-[1200px] px-6 pt-12 pb-20">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-          <div className={cn(card, "min-w-0 p-7")}>
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className={sectionHeading}>Portfolio</h2>
-              {investments && (
-                <span className="font-mono text-xs text-muted">
-                  {investments.length} investments · {featured.length} featured
-                </span>
-              )}
-            </div>
-            <p className="mt-3 mb-6 max-w-[560px] text-[15px] leading-relaxed text-body">
-              Supporting teams building in programmable cryptography, distributed systems, digital identity, AI,
-              scalability and privacy.
-            </p>
-            {logos.length > 0 && (
-              <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">
-                {logos.map(({ title, logo, tile }) => (
-                  <Link
-                    key={title}
-                    href="/portfolio"
-                    aria-label={title}
-                    style={tile ? { background: tile } : undefined}
-                    className={cn(
-                      "flex aspect-square items-center justify-center overflow-hidden rounded-[14px]",
-                      !tile && "border border-line bg-white p-2",
-                    )}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={logo!.light}
-                      alt=""
-                      loading="lazy"
-                      className={cn("size-full object-contain", logo!.dark && "dark:hidden")}
-                    />
-                    {logo!.dark && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={logo!.dark} alt="" loading="lazy" className="hidden size-full object-contain dark:block" />
-                    )}
-                  </Link>
-                ))}
-              </div>
-            )}
-            {investments === null && <p className="text-sm text-muted">Featured investments are temporarily unavailable.</p>}
-            <Link href="/portfolio" className={cn(textLink, "mt-4")}>
-              See all investments
-            </Link>
-          </div>
-
+          <Suspense fallback={
+            <Link href="/portfolio" className={cn(card, "min-h-80 p-7", sectionHeading)}>Portfolio</Link>
+          }>
+            <FeaturedInvestments />
+          </Suspense>
           <div className="flex min-w-0 flex-col gap-4">
-            <Link href="/jobs" className={cn(card, "flex flex-1 flex-col justify-between gap-6 p-7")}>
+            <Link href="/jobs" className={cn(card, "flex flex-1 flex-col justify-between gap-6 p-7 hover:border-line-strong")}>
               <Eyebrow>Jobs board</Eyebrow>
-              <span>
-                {openRoles === null ? (
-                  <span className="text-sm text-muted">Job count temporarily unavailable</span>
-                ) : (
-                  <span className={cn(stat, "text-ink")}>{openRoles}</span>
-                )}
-                <span className="mt-2 block text-[15px] leading-normal text-body">
-                  open roles at portfolio and network companies
-                </span>
-              </span>
+              <Suspense fallback={<span role="status" className="min-h-20 text-muted">Loading roles…</span>}>
+                <JobCount />
+              </Suspense>
             </Link>
-            <Link href="/candidates" className={cn(card, "flex flex-1 flex-col justify-between gap-6 p-7")}>
+            <Link href="/candidates" className={cn(card, "flex flex-1 flex-col justify-between gap-6 p-7 hover:border-line-strong")}>
               <Eyebrow>Candidates</Eyebrow>
-              <span>
-                {candidateCount === null ? (
-                  <span className="text-sm text-muted">Candidate count temporarily unavailable</span>
-                ) : (
-                  <span className={cn(stat, "text-ink")}>{candidateCount}</span>
-                )}
-                <span className="mt-2 block text-[15px] leading-normal text-body">
-                  talented builders looking for new opportunities
-                </span>
-              </span>
+              <Suspense fallback={<span role="status" className="min-h-20 text-muted">Loading candidates…</span>}>
+                <CandidateCount />
+              </Suspense>
             </Link>
           </div>
         </div>
@@ -273,5 +190,115 @@ export default async function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+async function LatestPosts() {
+  const posts = await withDataFallback("home.posts", getLatestPosts(), null, homeDataTimeout);
+  if (!posts?.length) {
+    return <p className="text-body">{posts === null ? "Latest posts are temporarily unavailable." : "No posts published yet."}</p>;
+  }
+  return (
+    <ul className="divide-y divide-line border-y border-line">
+      {posts.map((post) => (
+        <li key={post.slug}>
+          <Link
+            href={`/blog/${post.slug}`}
+            className="group grid items-baseline gap-2 py-6 sm:grid-cols-[11rem_1fr_auto] sm:gap-6"
+          >
+            <span className="font-mono text-xs text-muted">
+              {formatBlogDate(post.date)}
+              <span className="sm:hidden"> · {post.readingTime} min</span>
+            </span>
+            <div className="min-w-0 [overflow-wrap:anywhere]">
+              <h3 className="text-xl leading-tight font-semibold tracking-tight text-ink group-hover:text-accent group-focus-visible:text-accent sm:text-2xl">
+                {post.title}
+              </h3>
+              {post.description && <p className="mt-1.5 max-w-[70ch] text-[15px] leading-relaxed text-body">{post.description}</p>}
+            </div>
+            <span className="hidden font-mono text-xs text-muted sm:block">{post.readingTime} min</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function FeaturedInvestments() {
+  const investments = await withDataFallback("home.investments", getInvestments(), null, homeDataTimeout);
+  const featured = investments?.filter((i) => i.featured) ?? [];
+  const logos = featured
+    .map((i) => ({ title: i.title, logo: getInvestmentLogoVariants(i.title, i.logo), tile: getInvestmentTile(i.title) }))
+    .filter((l) => l.logo)
+    .slice(0, 12);
+  return (
+    <div className={cn(card, "min-w-0 p-7")}>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className={sectionHeading}>Portfolio</h2>
+        {investments && (
+          <span className="font-mono text-xs text-muted">
+            {investments.length} investments · {featured.length} featured
+          </span>
+        )}
+      </div>
+      <p className="mt-3 mb-6 max-w-[560px] text-[15px] leading-relaxed text-body">
+        Supporting teams building in programmable cryptography, distributed systems, digital identity, AI,
+        scalability and privacy.
+      </p>
+      {logos.length > 0 && (
+        <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">
+          {logos.map(({ title, logo, tile }) => (
+            <Link
+              key={title}
+              href="/portfolio"
+              aria-label={title}
+              style={tile ? { background: tile } : undefined}
+              className={cn(
+                "flex aspect-square items-center justify-center overflow-hidden rounded-[14px]",
+                !tile && "border border-line bg-white p-2",
+              )}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={logo!.light}
+                alt=""
+                loading="lazy"
+                className={cn("size-full object-contain", logo!.dark && "dark:hidden")}
+              />
+              {logo!.dark && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logo!.dark} alt="" loading="lazy" className="hidden size-full object-contain dark:block" />
+              )}
+            </Link>
+          ))}
+        </div>
+      )}
+      {investments === null && <p className="text-sm text-muted">Featured investments are temporarily unavailable.</p>}
+      <Link href="/portfolio" className={cn(textLink, "mt-4")}>
+        See all investments
+      </Link>
+    </div>
+  );
+}
+
+async function JobCount() {
+  const counts = await withDataFallback("home.jobs", getJobCountsByCompany(), null, homeDataTimeout);
+  if (counts === null) return <span className="text-sm text-muted">Job count temporarily unavailable</span>;
+  return (
+    <span>
+      <span className={cn(stat, "text-ink")}>{Object.values(counts).reduce((a, b) => a + b, 0)}</span>
+      <span className="mt-2 block text-[15px] leading-normal text-body">open roles at portfolio and network companies</span>
+    </span>
+  );
+}
+
+async function CandidateCount() {
+  const count = await withDataFallback("home.candidates", getCandidateCount(), null, homeDataTimeout);
+  if (count === null) return <span className="text-sm text-muted">Candidate count temporarily unavailable</span>;
+  return (
+    <span>
+      <span className={cn(stat, "text-ink")}>{count}</span>
+      <span className="mt-2 block text-[15px] leading-normal text-body">talented builders looking for new opportunities</span>
+    </span>
   );
 }

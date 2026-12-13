@@ -72,9 +72,9 @@ export function formatBlogDate(dateString: string): string {
   }).format(parsed);
 }
 
-export async function getAllPosts(): Promise<BlogPostMeta[]> {
+async function listPosts(limit?: number): Promise<BlogPostMeta[]> {
   try {
-    const posts = await db
+    const query = db
       .select()
       .from(blogPosts)
       .where(eq(blogPosts.published, true))
@@ -84,6 +84,7 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
         desc(blogPosts.date)
       );
 
+    const posts = await (limit ? query.limit(limit) : query);
     return posts.map((post) => ({
       slug: post.slug,
       title: post.title,
@@ -102,7 +103,7 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
       console.warn("[blog] blog_posts.relevance missing, using compatibility fallback");
 
       try {
-        const posts = await db
+        const query = db
           .select({
             slug: blogPosts.slug,
             title: blogPosts.title,
@@ -119,6 +120,7 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
           .where(eq(blogPosts.published, true))
           .orderBy(desc(blogPosts.date));
 
+        const posts = await (limit ? query.limit(limit) : query);
         return posts.map((post) => ({
           slug: post.slug,
           title: post.title,
@@ -142,6 +144,16 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
     throw error;
   }
 }
+
+export function getAllPosts() {
+  return listPosts();
+}
+
+export const getLatestPosts = cachePublicData(
+  ["blog-latest-three"],
+  () => listPosts(3),
+  ["blog"],
+);
 
 export const getPublicAllPosts = cachePublicData(
   ["blog-posts"],

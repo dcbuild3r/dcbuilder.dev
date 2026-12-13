@@ -306,3 +306,7 @@ Want to create your own version? See [CLONE.md](./CLONE.md) for a complete setup
 ## Contact
 
 Telegram: [@dc_builder](https://t.me/dc_builder)
+
+## Site maintenance
+
+See the [maintenance guide](docs/site-maintenance.md) for security checks, dependency updates, monitoring and recovery.

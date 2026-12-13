@@ -200,3 +200,24 @@ test.describe("Homepage", () => {
     await expect(page).toHaveURL(/.*\/portfolio/);
   });
 });
+
+test("keeps both homepage actions readable on narrow screens", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    const actions = page.locator(".home-hero-panel a");
+    await expect(actions).toHaveCount(2);
+    const boxes = await actions.evaluateAll((links) => links.map((link) => {
+      const { top, height, left, right } = link.getBoundingClientRect();
+      return { top, height, left, right, fits: link.scrollWidth <= link.clientWidth };
+    }));
+    expect(boxes[0].top).toBe(boxes[1].top);
+    expect(boxes[0].right).toBeLessThan(boxes[1].left);
+    for (const box of boxes) {
+      expect(box.fits).toBe(true);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(width);
+    }
+  }
+});

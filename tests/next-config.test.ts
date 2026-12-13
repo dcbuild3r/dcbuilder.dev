@@ -57,6 +57,15 @@ describe("production response hardening", () => {
     );
   });
 
+  test.each(["/", "/blog", "/admin"])("restricts embedding and base URLs on %s", async (path) => {
+    const { headers } = await unstable_getResponseFromNextConfig({
+      url: `https://dcbuilder.dev${path}`,
+      nextConfig,
+    });
+    const policy = headers.get("Content-Security-Policy")?.split(";").map((part) => part.trim());
+    expect(policy).toEqual(expect.arrayContaining(["base-uri 'self'", "object-src 'none'", "frame-ancestors 'none'"]));
+  });
+
   test("does not cache homepage and news outage responses at the CDN", async () => {
     const rules = await nextConfig.headers?.();
     for (const source of ["/", "/news"]) {
