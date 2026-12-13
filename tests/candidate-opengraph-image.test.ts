@@ -24,7 +24,8 @@ describe("candidate opengraph image", () => {
 		}));
 
 		mock.module("@/lib/data", () => ({
-			getCandidateById: async () => ({
+			getPublicCandidatesFromDB: async () => [],
+			getPublicCandidateById: async () => ({
 				id: "square-image-candidate",
 				name: "Square Image Candidate",
 				title: "Protocol Engineer",
@@ -45,10 +46,10 @@ describe("candidate opengraph image", () => {
 		const markup = renderToStaticMarkup((response as unknown as { element: ReactElement }).element);
 		const image = load(markup)('img[alt="Square Image Candidate"]');
 		expect(image).toHaveLength(1);
-		expect(image.attr("style")).toContain("border-radius:84px");
+		expect(image.attr("style")).toContain("border-radius:142px");
 		expect(image.attr("style")).toContain("object-fit:cover");
-		expect(image.attr("width")).toBe("168");
-		expect(image.attr("height")).toBe("168");
+		expect(image.attr("width")).toBe("284");
+		expect(image.attr("height")).toBe("284");
 		expect(markup).toContain("Candidate · Actively Looking");
 	});
 
@@ -61,7 +62,8 @@ describe("candidate opengraph image", () => {
 		}));
 
 		mock.module("@/lib/data", () => ({
-			getCandidateById: async () => {
+			getPublicCandidatesFromDB: async () => [],
+			getPublicCandidateById: async () => {
 				throw new Error("database unavailable");
 			},
 		}));

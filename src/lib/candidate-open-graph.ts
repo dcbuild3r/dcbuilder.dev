@@ -1,4 +1,5 @@
-import { getCandidateById } from "@/lib/data";
+import { cache } from "react";
+import { getPublicCandidateById, getPublicCandidatesFromDB } from "@/lib/data";
 import { withDataFallback } from "@/lib/resilient-data";
 
 export type CandidateOpenGraphData = {
@@ -11,7 +12,7 @@ export type CandidateOpenGraphData = {
 	location?: string | null;
 	experience?: string | null;
 	availability?: string | null;
-	createdAt: Date | null;
+	createdAt: string | Date | null;
 };
 
 const candidateOpenGraphFallbacks: Record<string, CandidateOpenGraphData> = {
@@ -28,33 +29,30 @@ const candidateOpenGraphFallbacks: Record<string, CandidateOpenGraphData> = {
 	},
 };
 
-export async function getCandidateOpenGraphData(
-	id: string
-): Promise<CandidateOpenGraphData | null> {
-	const fallback = candidateOpenGraphFallbacks[id] ?? null;
-	if (fallback) return fallback;
-
-	const candidate = await withDataFallback(
+export const getCandidateOpenGraphData = cache(async (id: string): Promise<CandidateOpenGraphData | null> => {
+	// Distinguish a missing record (null) from a failed lookup (undefined).
+	const row = await withDataFallback(
 		`candidate-opengraph.${id}`,
-		getCandidateById(id).then((row) =>
-			row
-				? {
-						id: row.id,
-						name: row.name,
-						title: row.title,
-						summary: row.summary,
-						skills: row.skills ?? [],
-						image: row.image,
-						location: row.location,
-						experience: row.experience,
-						availability: row.availability,
-						createdAt: row.createdAt,
-					}
-				: null
-		),
-		null,
-		{ timeoutMs: 1_500 }
+		getPublicCandidateById(id).then((candidate) => candidate ?? null),
+		undefined,
 	);
+	if (row !== undefined) return row && { ...row, skills: row.skills ?? [] };
 
-	return candidate;
-}
+	// The directory can still have a successful cached read during a cold start or outage.
+	const candidates = await withDataFallback("candidates.og-list", getPublicCandidatesFromDB(), [], { timeoutMs: 750 });
+	const candidate = candidates.find((item) => item.id === id && item.visibility === "public");
+	if (!candidate) return Object.hasOwn(candidateOpenGraphFallbacks, id) ? candidateOpenGraphFallbacks[id] : null;
+
+	// Directory filters supply defaults for missing experience and availability.
+	// Neither is safe to advertise without the original record.
+	return {
+		id: candidate.id,
+		name: candidate.name,
+		title: candidate.title,
+		summary: candidate.bio,
+		skills: candidate.skills,
+		image: candidate.profileImage ?? null,
+		location: candidate.location,
+		createdAt: candidate.createdAt ?? null,
+	};
+});

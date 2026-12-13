@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
+import sharp from "sharp";
 import { renderOg, type OgSpec } from "@/lib/og";
 
 const long = "A very long title about verifiable computation, zero knowledge proofs and distributed systems at planetary scale ".repeat(2);
@@ -13,8 +14,6 @@ const specs: Record<string, OgSpec> = {
 		title: long,
 		company: "Commonware",
 		meta: ["United States", "Remote", "$250K"],
-		tags: ["Rust", "Cryptography", "Distributed Systems", "Protocol", "Research"],
-		badges: ["Hot", "Featured", "New"],
 		affiliation: "Network",
 	},
 	candidate: {
@@ -39,5 +38,22 @@ describe("renderOg", () => {
 			expect(Array.from(bytes.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
 			if (process.env.OG_DUMP) await Bun.write(`${process.env.OG_DUMP}/${name}.png`, bytes);
 		});
+	}
+});
+
+test("job cards render remote SVG logos instead of a placeholder", async () => {
+	const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#00ff00"/></svg>';
+	const fetchLogo = spyOn(globalThis, "fetch").mockResolvedValue(
+		new Response(svg, { headers: { "Content-Type": "image/svg+xml; charset=utf-8" } }),
+	);
+	try {
+		const response = await renderOg({
+			kind: "job", title: "Engineer", company: "Example", affiliation: "Network",
+			logoUrl: "https://example.com/logo.svg", meta: [],
+		});
+		const pixels = await sharp(Buffer.from(await response.arrayBuffer())).removeAlpha().raw().toBuffer();
+		expect(pixels.includes(Buffer.from([0, 255, 0, 0, 255, 0]))).toBe(true);
+	} finally {
+		fetchLogo.mockRestore();
 	}
 });

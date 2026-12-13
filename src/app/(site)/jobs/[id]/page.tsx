@@ -1,8 +1,6 @@
 import { redirect } from "next/navigation";
-import { getPublicJobById } from "@/lib/data";
-import { withDataFallback } from "@/lib/resilient-data";
-import { pageMetadata, summarize, withImage } from "@/lib/seo";
-import { SITE_URL } from "@/lib/site";
+import { getJobOpenGraphData } from "@/lib/job-open-graph";
+import { jobMetadata } from "@/lib/listing-metadata";
 
 interface Props {
 	params: Promise<{ id: string }>;
@@ -10,27 +8,18 @@ interface Props {
 
 export async function generateMetadata({ params }: Props) {
 	const { id } = await params;
-	const job = await withDataFallback("job-detail.metadata", getPublicJobById(id), null);
+	const job = await getJobOpenGraphData(id);
 
 	if (!job) {
 		return { title: "Job Not Found" };
 	}
 
-	const description = summarize(job.description || `${job.title} position at ${job.company}`);
-
-	return withImage(
-		pageMetadata({
-			title: `${job.title} at ${job.company}`,
-			description,
-			path: `/jobs?job=${job.id}`,
-		}),
-		`${SITE_URL}/jobs/${job.id}/opengraph-image`,
-	);
+	return jobMetadata(job);
 }
 
 export default async function JobPage({ params }: Props) {
 	const { id } = await params;
-	const job = await withDataFallback("job-detail.redirect", getPublicJobById(id), null);
+	const job = await getJobOpenGraphData(id);
 
 	if (!job) {
 		redirect("/jobs");
