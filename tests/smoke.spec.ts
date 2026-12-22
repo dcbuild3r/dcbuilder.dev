@@ -16,7 +16,7 @@ test("homepage exposes its social card to crawlers", async ({ request }) => {
 	expect(image.headers()["content-type"]).toBe("image/png");
 });
 
-for (const { path, title, imagePath, agent } of [
+for (const { path, title, imagePath, agent, description } of [
 	{
 		path: "/candidates?candidate=test-candidate-1",
 		title: "Alice Test | Senior Protocol Engineer",
@@ -29,6 +29,13 @@ for (const { path, title, imagePath, agent } of [
 		imagePath: "/jobs/test-job-1/opengraph-image",
 		agent: "TelegramBot/1.0",
 	},
+	{
+		path: "/jobs?company=Test+Company+Alpha",
+		title: "Jobs at Test Company Alpha",
+		description: "Explore jobs at Test Company Alpha and apply for the Senior Software Engineer role.",
+		imagePath: "/jobs/companies/Test%20Company%20Alpha/opengraph-image",
+		agent: "TelegramBot/1.0",
+	},
 ]) {
 	test(`listing preview for ${path} is in the initial head`, async ({ request }) => {
 		const response = await request.get(path, { headers: { "User-Agent": agent } });
@@ -38,6 +45,7 @@ for (const { path, title, imagePath, agent } of [
 		for (const [attribute, prefix] of [["property", "og"], ["name", "twitter"]]) {
 			const content = (key: string) => head(`meta[${attribute}="${prefix}:${key}"]`).attr("content");
 			expect(content("title")).toBe(title);
+			if (description) expect(content("description")).toBe(description);
 			expect(content("image")).toBe(SITE_URL + imagePath);
 			expect(content("image:alt")).toBe(title);
 		}
@@ -50,6 +58,18 @@ for (const { path, title, imagePath, agent } of [
 		expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
 	});
 }
+
+test("company filters preserve generic and individual job previews", async ({ request }) => {
+	for (const [query, title] of [
+		["company=Unknown", "Jobs"],
+		["company=Test+Company+Alpha&company=Test+Company+Beta", "Jobs"],
+		["company=Test+Company+Alpha&job=test-job-1", "Senior Software Engineer at Test Company Alpha"],
+	]) {
+		const response = await request.get(`/jobs?${query}`, { headers: { "User-Agent": "Twitterbot/1.0" } });
+		const head = load((await response.text()).split("</head>")[0]);
+		expect(head('meta[property="og:title"]').attr("content")).toBe(title);
+	}
+});
 
 test("home page loads and nav is visible", async ({ page }) => {
 	await page.goto("/");

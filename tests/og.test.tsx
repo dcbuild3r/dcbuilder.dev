@@ -41,18 +41,21 @@ describe("renderOg", () => {
 	}
 });
 
-test("job cards render remote SVG logos instead of a placeholder", async () => {
+test("job and company cards render remote SVG logos instead of a placeholder", async () => {
 	const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#00ff00"/></svg>';
-	const fetchLogo = spyOn(globalThis, "fetch").mockResolvedValue(
-		new Response(svg, { headers: { "Content-Type": "image/svg+xml; charset=utf-8" } }),
-	);
+	const fetchLogo = spyOn(globalThis, "fetch");
 	try {
-		const response = await renderOg({
-			kind: "job", title: "Engineer", company: "Example", affiliation: "Network",
-			logoUrl: "https://example.com/logo.svg", meta: [],
-		});
-		const pixels = await sharp(Buffer.from(await response.arrayBuffer())).removeAlpha().raw().toBuffer();
-		expect(pixels.includes(Buffer.from([0, 255, 0, 0, 255, 0]))).toBe(true);
+		const logoUrl = "https://example.com/logo.svg";
+		const cards: OgSpec[] = [
+			{ kind: "job", title: "Engineer", company: "Example", affiliation: "Network", logoUrl, meta: [] },
+			{ kind: "company", name: "Example", roles: "2 open roles", logoUrl },
+		];
+		for (const card of cards) {
+			fetchLogo.mockResolvedValueOnce(new Response(svg, { headers: { "Content-Type": "image/svg+xml; charset=utf-8" } }));
+			const response = await renderOg(card);
+			const pixels = await sharp(Buffer.from(await response.arrayBuffer())).removeAlpha().raw().toBuffer();
+			expect(pixels.includes(Buffer.from([0, 255, 0, 0, 255, 0]))).toBe(true);
+		}
 	} finally {
 		fetchLogo.mockRestore();
 	}
