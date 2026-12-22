@@ -27,7 +27,7 @@ test("each employer has a short one-liner, official links and matching social de
 	}
 });
 
-test("profile links fill gaps without overwriting entered links or role text", () => {
+test("API profiles preserve editable link fields, including nulls, and role text", () => {
 	const job = {
 		company: "Lucid Computing", description: "Design a data center.",
 		companyWebsite: null, companyGithub: null, companyX: "https://x.com/CustomHandle",
@@ -35,7 +35,7 @@ test("profile links fill gaps without overwriting entered links or role text", (
 	const profile = profiles["Lucid Computing"];
 	expect(withCompanyProfile(job)).toMatchObject({
 		companyDescription: profile.description, companyCareers: profile.careers,
-		companyWebsite: profile.website, companyGithub: profile.github,
+		companyWebsite: null, companyGithub: null,
 		companyX: job.companyX, description: job.description,
 	});
 	expect(getCompanyProfile(" lucid COMPUTING ")).toEqual(profile);

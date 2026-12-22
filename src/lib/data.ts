@@ -12,7 +12,7 @@ import { asc, desc, eq, sql } from "drizzle-orm";
 import type { Job, Company, RelationshipCategory, JobTag, JobTier } from "@/data/jobs";
 import { normalizeJobTags } from "@/lib/job-tags";
 import { getJobCompanyLogo } from "@/lib/job-company-branding";
-import { withCompanyProfile } from "@/lib/job-company-profile";
+import { getCompanyProfile } from "@/lib/job-company-profile";
 import { getFeaturedPortfolioJobCompanies } from "@/lib/portfolio-jobs";
 import { isMissingColumnError, isMissingRelationError } from "@/lib/db-schema-compat";
 import { cachePublicData } from "@/lib/public-cache";
@@ -123,16 +123,16 @@ function mapJobRowToJob(
   job: JobRow,
   featuredPortfolioJobCompanies: Set<string> = new Set(),
 ): Job {
-  const profile = withCompanyProfile(job);
+  const profile = getCompanyProfile(job.company);
   const company: Company = {
     name: job.company,
-    description: profile.companyDescription ?? undefined,
-    careers: profile.companyCareers ?? undefined,
+    description: profile?.description,
+    careers: profile?.careers,
     logo: getJobCompanyLogo(job.company, job.companyLogo),
-    website: profile.companyWebsite || "",
+    website: job.companyWebsite || profile?.website || "",
     category: job.category as RelationshipCategory,
-    x: profile.companyX || undefined,
-    github: profile.companyGithub || undefined,
+    x: job.companyX || profile?.x,
+    github: job.companyGithub || profile?.github,
   };
 
   return {
