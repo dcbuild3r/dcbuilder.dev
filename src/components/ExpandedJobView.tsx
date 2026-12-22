@@ -225,6 +225,9 @@ export function ExpandedJobView({
 							{job.title}
 						</h2>
 						<p className="mb-2 text-base text-body sm:text-lg">{job.company.name}</p>
+						{job.company.description && (
+							<p className="mb-3 text-sm leading-relaxed text-body">{job.company.description}</p>
+						)}
 						<p className="mb-3 font-mono text-xs leading-relaxed text-muted">
 							{job.location}
 							{job.remote && " · Remote OK"}

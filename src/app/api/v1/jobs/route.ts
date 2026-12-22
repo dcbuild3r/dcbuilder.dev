@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { db, jobs, NewJob } from "@/db";
 import { requireAuth, parsePaginationParams } from "@/services/auth";
 import { countJobRowsFromDB, getJobRowsFromDB } from "@/lib/data";
+import { withCompanyProfile } from "@/lib/job-company-profile";
 
 // GET /api/v1/jobs - List jobs with optional filters
 export async function GET(request: NextRequest) {
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
     ]);
 
     return Response.json({
-      data,
+      data: data.map(withCompanyProfile),
       meta: {
         total,
         limit,

@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { db, jobs, NewJob } from "@/db";
 import { eq } from "drizzle-orm";
 import { requireAuth } from "@/services/auth";
+import { withCompanyProfile } from "@/lib/job-company-profile";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -40,7 +41,7 @@ export async function GET(_request: NextRequest, { params }: Params) {
       return Response.json({ error: "Job not found", code: "NOT_FOUND" }, { status: 404 });
     }
 
-    return Response.json({ data: job });
+    return Response.json({ data: withCompanyProfile(job) });
   } catch (error) {
     console.error("[api/jobs] GET by ID failed:", { id, error });
     return Response.json(
@@ -65,6 +66,8 @@ export async function PUT(request: NextRequest, { params }: Params) {
     delete updateData.id;
     delete updateData.createdAt;
     delete updateData.updatedAt;
+    delete updateData.companyDescription;
+    delete updateData.companyCareers;
 
     const [updated] = await db
       .update(jobs)

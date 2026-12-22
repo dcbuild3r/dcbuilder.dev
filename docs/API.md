@@ -126,6 +126,10 @@ GET /api/v1/jobs/:id
 
 **Response:** Single job object
 
+Both job endpoints include read-only `companyDescription` and `companyCareers` fields on GET.
+They come from the employer profile in `src/data/job-companies.json` and are null when unavailable.
+The profile also supplies missing website, X and GitHub links. The job's own `description` is unchanged.
+
 ### Create Job
 
 ```

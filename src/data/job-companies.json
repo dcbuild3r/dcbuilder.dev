@@ -1,0 +1,354 @@
+{
+  "0x": {
+    "description": "0x provides APIs for token swaps and cross-chain trading.",
+    "website": "https://0x.org",
+    "careers": "https://jobs.ashbyhq.com/0x",
+    "x": "https://x.com/0xProject",
+    "github": "https://github.com/0xProject"
+  },
+  "Accountable": {
+    "description": "Accountable verifies financial data in real time for onchain loans, funds and portfolios.",
+    "website": "https://www.accountable.capital",
+    "careers": "https://www.accountable.capital/careers",
+    "x": "https://x.com/accountabledata"
+  },
+  "Allonic": {
+    "description": "Allonic uses 3D braiding to build robotic hands with integrated tendons, joints and skin.",
+    "website": "https://allonic.co",
+    "careers": "https://allonic.co/careers",
+    "x": "https://x.com/AllonicRobotics"
+  },
+  "Artificial Agency": {
+    "description": "Artificial Agency builds AI agents that test games, play alongside players and coach newcomers.",
+    "website": "https://www.artificial.agency",
+    "careers": "https://apply.artificial.agency",
+    "x": "https://x.com/ArtificialAgncy"
+  },
+  "Awell": {
+    "description": "Awell helps healthcare teams assign and track patient care tasks across visits and settings.",
+    "website": "https://awellhealth.com",
+    "careers": "https://awellhealth.com/careers",
+    "github": "https://github.com/awell-health",
+    "x": "https://x.com/awellhealth"
+  },
+  "Bagel": {
+    "description": "Bagel trains AI models that let industrial robots perform tasks autonomously.",
+    "website": "https://www.bagel.com/",
+    "careers": "https://www.bagel.com/careers",
+    "x": "https://x.com/bageldotcom",
+    "github": "https://github.com/bageldotcom"
+  },
+  "Berachain": {
+    "description": "Berachain runs an Ethereum-compatible blockchain that rewards users for providing liquidity.",
+    "website": "https://www.berachain.com/",
+    "careers": "https://careers.berachain.com",
+    "x": "https://x.com/berachain",
+    "github": "https://github.com/berachain"
+  },
+  "Better Stack": {
+    "description": "Better Stack helps engineers monitor uptime, search logs and respond to incidents.",
+    "website": "https://betterstack.com",
+    "careers": "https://betterstack.com/careers",
+    "x": "https://x.com/betterstackhq",
+    "github": "https://github.com/BetterStackHQ"
+  },
+  "Blockchain Capital": {
+    "description": "Blockchain Capital invests in blockchain startups from seed to growth stages.",
+    "website": "https://blockchaincapital.com/",
+    "careers": "https://jobs.blockchaincapital.com/companies/blockchain-capital-2",
+    "x": "https://x.com/blockchaincap",
+    "github": "https://github.com/BlockchainCap"
+  },
+  "Booksy": {
+    "description": "Booksy connects clients with beauty professionals and helps businesses manage appointments.",
+    "website": "https://booksy.com",
+    "careers": "https://careers.booksy.com",
+    "x": "https://x.com/Booksy",
+    "github": "https://github.com/Booksy"
+  },
+  "Cardiomatics": {
+    "description": "Cardiomatics uses AI to analyze ambulatory ECG recordings and generate reports for clinicians.",
+    "website": "https://cardiomatics.com",
+    "careers": "https://cardiomatics.com/careers/",
+    "x": "https://x.com/cardiomatics"
+  },
+  "CoinFund": {
+    "description": "CoinFund invests in early-stage crypto companies and blockchain networks.",
+    "website": "https://www.coinfund.io/",
+    "careers": "https://jobs.coinfund.io/companies/coinfund",
+    "x": "https://x.com/coinfund",
+    "github": "https://github.com/coinfund"
+  },
+  "Commonware": {
+    "description": "Commonware builds open-source Rust tools for blockchain networking, consensus and storage.",
+    "website": "https://commonware.xyz/",
+    "careers": "https://commonware.xyz/hiring",
+    "x": "https://x.com/commonwarexyz",
+    "github": "https://github.com/commonwarexyz"
+  },
+  "Dune": {
+    "description": "Dune lets analysts query blockchain data with SQL and access datasets through APIs.",
+    "website": "https://dune.com/",
+    "careers": "https://jobs.ashbyhq.com/dune",
+    "x": "https://x.com/Dune",
+    "github": "https://github.com/duneanalytics"
+  },
+  "E2B": {
+    "description": "E2B runs isolated cloud environments where AI agents can execute code.",
+    "website": "https://e2b.dev",
+    "careers": "https://jobs.ashbyhq.com/e2b",
+    "x": "https://x.com/e2b",
+    "github": "https://github.com/e2b-dev"
+  },
+  "Ethereum Institutional": {
+    "description": "Ethereum Institutional helps financial institutions adopt Ethereum and its layer 2 networks.",
+    "website": "https://www.ethereuminstitutional.org",
+    "careers": "https://www.ethereuminstitutional.org/careers",
+    "x": "https://x.com/ethereuminsti",
+    "github": "https://github.com/Ethereum-Institutional"
+  },
+  "Footshop": {
+    "description": "Footshop sells sneakers and streetwear online and in stores.",
+    "website": "https://www.footshop.cz",
+    "careers": "https://www.cocuma.cz/company/footshop/",
+    "github": "https://github.com/ftshp",
+    "x": "https://x.com/footshopcz"
+  },
+  "Frontier": {
+    "description": "Frontier grows living neural tissue that can learn tasks and retain information.",
+    "website": "https://frontier.site",
+    "careers": "https://frontier.site/careers",
+    "x": "https://x.com/frontiergpu"
+  },
+  "Gen Peach AI": {
+    "description": "Gen Peach AI trains models that generate images and videos of people.",
+    "website": "https://genpeach.ai",
+    "careers": "https://jobs.ashbyhq.com/genpeach",
+    "x": "https://x.com/genpeachAI"
+  },
+  "humans&": {
+    "description": "humans& builds AI models that help people understand one another and work together.",
+    "website": "https://humansand.ai",
+    "careers": "https://jobs.ashbyhq.com/humans-and",
+    "x": "https://x.com/humansand",
+    "github": "https://github.com/humansand"
+  },
+  "Inco": {
+    "description": "Inco lets developers build blockchain apps that keep payments and other transaction data private.",
+    "website": "https://www.inco.org",
+    "careers": "https://inco.bamboohr.com/careers",
+    "x": "https://x.com/inconetwork",
+    "github": "https://github.com/Inco-fhevm"
+  },
+  "Inco AI": {
+    "description": "Inco AI helps developers run open AI models through an API or on their own hardware.",
+    "website": "https://inco.ai",
+    "careers": "https://jobs.ashbyhq.com/inco",
+    "x": "https://x.com/inco_ai",
+    "github": "https://github.com/incoai"
+  },
+  "Jutro Medical": {
+    "description": "Jutro Medical provides primary care in Poland through clinics and online consultations.",
+    "website": "https://jutromedical.com",
+    "careers": "https://jutromedical.com/kariera/dev",
+    "x": "https://x.com/jutromedical",
+    "github": "https://github.com/jutro"
+  },
+  "Let's Go DevOps": {
+    "description": "Let's Go DevOps helps engineering teams build and manage cloud infrastructure on AWS and Google Cloud.",
+    "website": "https://letsgodevops.pl",
+    "careers": "https://apply.canvider.com/careers/3cfca72e-dc1b-4c3c-91c7-570e00bca2f9/jobs",
+    "github": "https://github.com/letsgodevops"
+  },
+  "Lucid Computing": {
+    "description": "Lucid Computing provides cloud infrastructure that lets customers verify where and how their AI workloads run.",
+    "website": "https://lucidcomputing.ai",
+    "careers": "https://lucidcomputing.ai/careers",
+    "x": "https://x.com/LucidComputing",
+    "github": "https://github.com/Lucid-Computing"
+  },
+  "Lucis": {
+    "description": "Lucis combines lab tests with a doctor's review, a personal health plan and AI coaching.",
+    "website": "https://www.lucis.life",
+    "careers": "https://jobs.ashbyhq.com/lucis",
+    "x": "https://x.com/lucis_life",
+    "github": "https://github.com/lucis-team"
+  },
+  "MegaETH": {
+    "description": "MegaETH builds an Ethereum scaling network that processes transactions in real time.",
+    "website": "https://www.megaeth.com",
+    "careers": "https://www.megaeth.com/about#career",
+    "x": "https://x.com/megaeth",
+    "github": "https://github.com/megaeth-labs"
+  },
+  "Merge Labs": {
+    "description": "Merge Labs develops brain-computer interfaces that use ultrasound to avoid implants in brain tissue.",
+    "website": "https://merge.io",
+    "careers": "https://jobs.ashbyhq.com/Merge%20Labs",
+    "x": "https://x.com/merge",
+    "github": "https://github.com/merge-io"
+  },
+  "Mesmer": {
+    "description": "Mesmer finds bottlenecks in software development and fixes them in the codebase.",
+    "website": "https://mesmer.co",
+    "careers": "https://www.ycombinator.com/companies/mesmer/jobs",
+    "x": "https://x.com/MesmerLabs"
+  },
+  "Minerva Humanoids": {
+    "description": "Minerva Humanoids builds Roger, a humanoid robot for hazardous industrial and public safety work.",
+    "website": "https://www.minervahumanoids.com",
+    "careers": "https://www.minervahumanoids.com/careers",
+    "x": "https://x.com/mnv_humanoids",
+    "github": "https://github.com/minervahumanoids"
+  },
+  "Monad Foundation": {
+    "description": "Monad Foundation supports developers and communities building applications on the Monad blockchain.",
+    "website": "https://monad.xyz",
+    "careers": "https://jobs.ashbyhq.com/monad.foundation",
+    "x": "https://x.com/monad",
+    "github": "https://github.com/monad-developers"
+  },
+  "Morpho": {
+    "description": "Morpho develops a decentralized lending protocol for earning interest and borrowing against crypto assets.",
+    "website": "https://morpho.org",
+    "careers": "https://morpho.org/jobs/",
+    "x": "https://x.com/Morpho",
+    "github": "https://github.com/morpho-org"
+  },
+  "Nethermind": {
+    "description": "Nethermind builds Ethereum infrastructure and researches blockchain security and scaling.",
+    "website": "https://www.nethermind.io",
+    "careers": "https://jobs.ashbyhq.com/nethermind",
+    "x": "https://x.com/Nethermind",
+    "github": "https://github.com/NethermindEth"
+  },
+  "OWN": {
+    "description": "OWN connects homebuyers, lenders and investors through a mortgage marketplace on Ethereum.",
+    "website": "https://own.casa",
+    "careers": "https://own.casa/careers",
+    "x": "https://x.com/own_hq",
+    "github": "https://github.com/ownhq"
+  },
+  "Peak 21": {
+    "description": "Peak 21 acquires and grows direct-to-consumer brands.",
+    "website": "https://www.peak21.io",
+    "careers": "https://peaktwentyone.applytojob.com/apply"
+  },
+  "Prime Intellect": {
+    "description": "Prime Intellect provides GPU compute and tools for training and deploying AI models.",
+    "website": "https://www.primeintellect.ai/",
+    "careers": "https://jobs.ashbyhq.com/PrimeIntellect",
+    "x": "https://x.com/PrimeIntellect",
+    "github": "https://github.com/PrimeIntellect-ai"
+  },
+  "Puma": {
+    "description": "Puma builds a mobile browser that runs AI models on your phone to keep chats private.",
+    "website": "https://puma.tech/",
+    "careers": "https://puma.tech/careers",
+    "x": "https://x.com/puma_ai",
+    "github": "https://github.com/PumaBrowser"
+  },
+  "Rhinestone": {
+    "description": "Rhinestone helps fintech companies add self-custodial wallets and cross-chain transfers to stablecoin apps.",
+    "website": "https://www.rhinestone.dev/",
+    "careers": "https://rhinestone.notion.site/Rhinestone-Job-Board-faf25f85b9244f8c81fa63387c4f910a",
+    "x": "https://x.com/rhinestonewtf",
+    "github": "https://github.com/rhinestonewtf"
+  },
+  "RockawayX": {
+    "description": "RockawayX invests in crypto startups, runs blockchain infrastructure and provides liquidity to protocols.",
+    "website": "https://rockawayx.com/",
+    "careers": "https://rockawayx.com/careers",
+    "x": "https://x.com/RockawayX",
+    "github": "https://github.com/rockawayx-labs"
+  },
+  "Rohlik Group": {
+    "description": "Rohlik Group runs online grocery stores and delivers orders across Europe.",
+    "website": "https://www.rohlik.group/",
+    "careers": "https://career.rohlik.group/",
+    "x": "https://x.com/rohlikgroup",
+    "github": "https://github.com/rohlikgroup"
+  },
+  "Sensible": {
+    "description": "Sensible uses living cells to design and manufacture mRNA medicines.",
+    "website": "https://www.sensible.bio/",
+    "careers": "https://jobs.sloneek.com/ats-v2/sensible",
+    "x": "https://x.com/sensible_bio"
+  },
+  "Sorella": {
+    "description": "Sorella builds Angstrom, a decentralized exchange that returns trading profits from transaction ordering to users.",
+    "website": "https://sorellalabs.xyz/",
+    "careers": "https://sorellalabs.xyz/careers",
+    "x": "https://x.com/SorellaLabs",
+    "github": "https://github.com/SorellaLabs"
+  },
+  "Succinct": {
+    "description": "Succinct builds SP1 and a network that generates zero-knowledge proofs to verify software execution.",
+    "website": "https://www.succinct.xyz/",
+    "careers": "https://jobs.ashbyhq.com/succinct",
+    "x": "https://x.com/SuccinctLabs",
+    "github": "https://github.com/succinctlabs"
+  },
+  "Tempo": {
+    "description": "Tempo builds a blockchain that businesses use to send and receive stablecoin payments.",
+    "website": "https://tempo.com/",
+    "careers": "https://jobs.ashbyhq.com/tempo-xyz",
+    "x": "https://x.com/tempo",
+    "github": "https://github.com/tempoxyz"
+  },
+  "TopK": {
+    "description": "TopK builds a search engine that helps AI applications retrieve text, tables and figures from documents.",
+    "website": "https://www.topk.io/",
+    "careers": "https://www.topk.io/careers",
+    "x": "https://x.com/topk_io",
+    "github": "https://github.com/topk-io"
+  },
+  "Uniswap Labs": {
+    "description": "Uniswap Labs builds apps and APIs for swapping tokens and providing liquidity on the Uniswap Protocol.",
+    "website": "https://uniswap.org/",
+    "careers": "https://jobs.ashbyhq.com/uniswap",
+    "x": "https://x.com/Uniswap",
+    "github": "https://github.com/Uniswap"
+  },
+  "Upheal": {
+    "description": "Upheal helps therapists write session notes with AI, manage health records and handle billing.",
+    "website": "https://www.upheal.io/",
+    "careers": "https://www.upheal.io/careers",
+    "x": "https://x.com/UphealAI",
+    "github": "https://github.com/Upheal"
+  },
+  "v12.sh": {
+    "description": "v12.sh builds an AI agent that reviews code for security flaws and suggests fixes.",
+    "website": "https://v12.sh/",
+    "careers": "https://tally.so/r/xXEYxv",
+    "x": "https://x.com/v12sec",
+    "github": "https://github.com/v12-security"
+  },
+  "Viktor": {
+    "description": "Viktor builds an AI assistant that creates reports, dashboards and code from Slack or Microsoft Teams.",
+    "website": "https://viktor.com/",
+    "careers": "https://viktor.com/careers",
+    "x": "https://x.com/viktor_com",
+    "github": "https://github.com/viktor-com"
+  },
+  "World": {
+    "description": "World builds World ID so people can prove they are human online without sharing their identity.",
+    "website": "https://world.org/",
+    "careers": "https://jobs.ashbyhq.com/Tools%20for%20Humanity",
+    "x": "https://x.com/worldnetwork",
+    "github": "https://github.com/worldcoin"
+  },
+  "Yoneda Labs": {
+    "description": "Yoneda Labs uses AI and automated lab experiments to optimize chemical reactions.",
+    "website": "https://www.yonedalabs.com/",
+    "careers": "https://www.yonedalabs.com/careers",
+    "x": "https://x.com/YonedaLabs"
+  },
+  "Zenith": {
+    "description": "Zenith helps developers deploy Ethereum applications and custom blockchains on the Canton Network.",
+    "website": "https://zenith.network/",
+    "careers": "https://zenith.network/careers",
+    "x": "https://x.com/zenithfdn",
+    "github": "https://github.com/zenith-network"
+  }
+}
