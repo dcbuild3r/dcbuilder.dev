@@ -20,12 +20,23 @@ mock.module("@/lib/data", () => ({
 	getPublicJobsFromDB: jobs,
 }));
 const { getCandidateOpenGraphData } = await import("@/lib/candidate-open-graph");
-const { getJobOpenGraphData } = await import("@/lib/job-open-graph");
+const { getCompanyJobsPreview, getJobOpenGraphData } = await import("@/lib/job-open-graph");
 const log = spyOn(console, "error").mockImplementation(() => {});
 
 afterAll(() => {
 	log.mockRestore();
 	mock.restore();
+});
+
+test("company preview counts only matching listings and uses the first available logo", async () => {
+	jobs.mockResolvedValueOnce([
+		{ id: "designer", title: "Designer", company: { name: "Acme", logo: "" } },
+		{ id: "other", title: "Developer", company: { name: "Acme Labs", logo: "/other.png" } },
+		job,
+	]);
+	expect(await getCompanyJobsPreview("Acme")).toEqual({
+		name: "Acme", logoUrl: "/logo.png", roles: "2 open roles", titles: ["Designer", "Engineer"],
+	});
 });
 
 test("recovers the public portrait and company logo from cached directories on lookup failure", async () => {

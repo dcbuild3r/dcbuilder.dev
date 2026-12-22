@@ -4,29 +4,34 @@ import Link from "next/link";
 import { cachePublicData } from "@/lib/public-cache";
 import { withDataFallback } from "@/lib/resilient-data";
 import { JobsGrid } from "@/components/JobsGrid";
-import { getPublicJobsFromDB, getJobRolesWithFallback, getJobTagsWithFallback } from "@/lib/data";
+import { getJobRolesWithFallback, getJobTagsWithFallback } from "@/lib/data";
 import { JobsHelpText } from "@/components/jobs/JobsHelpText";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { JOBS_PAGE } from "@/data/page-content";
 import { pageMetadata } from "@/lib/seo";
-import { getJobOpenGraphData } from "@/lib/job-open-graph";
-import { jobMetadata } from "@/lib/listing-metadata";
+import { getCompanyJobsPreview, getJobOpenGraphData, getJobsForBoard } from "@/lib/job-open-graph";
+import { companyJobsMetadata, jobMetadata } from "@/lib/listing-metadata";
 
 // Force dynamic rendering since we need database access
 export const dynamic = "force-dynamic";
 
 interface Props {
-	searchParams: Promise<{ job?: string }>;
+	searchParams: Promise<{ job?: string; company?: string | string[] }>;
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-	const { job: jobId } = await searchParams;
+	const { job: jobId, company } = await searchParams;
 
 	if (jobId) {
 		const job = await getJobOpenGraphData(jobId);
 		if (job) {
 			return jobMetadata(job);
 		}
+	}
+
+	if (typeof company === "string" && company && company !== "all") {
+		const preview = await getCompanyJobsPreview(company);
+		if (preview) return companyJobsMetadata(preview);
 	}
 
 	return pageMetadata({
@@ -58,7 +63,7 @@ const getPublicJobTaxonomy = cachePublicData(["job-taxonomy"], getTagsAndRoles, 
 
 export default async function Jobs() {
 	const [jobs, { tags, roles }] = await Promise.all([
-		withDataFallback("jobs.list", getPublicJobsFromDB(), null),
+		getJobsForBoard(),
 		withDataFallback("jobs.taxonomy", getPublicJobTaxonomy(), { tags: [], roles: [] }),
 	]);
 

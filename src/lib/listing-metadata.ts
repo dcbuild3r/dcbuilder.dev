@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import { OG_CONTENT_TYPE, OG_SIZE, SITE_URL } from "@/lib/site";
 import { pageMetadata, summarize } from "@/lib/seo";
 
-function listingMetadata(kind: "candidate" | "job", id: string, title: string, description: string): Metadata {
-	const slug = encodeURIComponent(id);
-	const section = `/${kind}s`;
-	const meta = pageMetadata({ title, description: summarize(description), path: `${section}?${kind}=${slug}` });
-	const image = { url: `${SITE_URL}${section}/${slug}/opengraph-image`, alt: title };
+function listingMetadata(path: string, imagePath: string, title: string, description: string): Metadata {
+	const meta = pageMetadata({ title, description: summarize(description), path });
+	const image = { url: `${SITE_URL}${imagePath}/opengraph-image`, alt: title };
 
 	return {
 		...meta,
@@ -22,7 +20,8 @@ export function candidateMetadata(candidate: {
 	summary: string | null;
 }) {
 	const title = `${candidate.name} | ${candidate.title?.trim() || "Candidates"}`;
-	return listingMetadata("candidate", candidate.id, title, candidate.summary || title);
+	const slug = encodeURIComponent(candidate.id);
+	return listingMetadata(`/candidates?candidate=${slug}`, `/candidates/${slug}`, title, candidate.summary || title);
 }
 
 export function jobMetadata(job: {
@@ -32,5 +31,17 @@ export function jobMetadata(job: {
 	description: string | null;
 }) {
 	const title = `${job.title} at ${job.company}`;
-	return listingMetadata("job", job.id, title, job.description || title);
+	const slug = encodeURIComponent(job.id);
+	return listingMetadata(`/jobs?job=${slug}`, `/jobs/${slug}`, title, job.description || title);
+}
+
+export function companyJobsMetadata({ name, roles, titles }: { name: string; roles: string; titles: string[] }) {
+	return listingMetadata(
+		`/jobs?${new URLSearchParams({ company: name })}`,
+		`/jobs/companies/${encodeURIComponent(name)}`,
+		`Jobs at ${name}`,
+		titles.length === 1
+			? `Explore jobs at ${name} and apply for the ${titles[0]} role.`
+			: `Explore ${roles} at ${name}, including ${titles.join(" and ")}.`,
+	);
 }

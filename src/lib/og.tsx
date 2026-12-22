@@ -9,6 +9,7 @@ export type OgSpec =
 	| { kind: "site" }
 	| { kind: "about"; title: string; description?: string }
 	| { kind: "section"; title: string; description?: string }
+	| { kind: "company"; name: string; logoUrl?: string; roles: string }
 	| { kind: "post"; title: string; description?: string; date: string; readingMinutes?: number }
 	| {
 			kind: "job";
@@ -356,6 +357,20 @@ async function build(spec: OgSpec) {
 					</TopRow>
 					<Headline title={spec.title} description={spec.description} />
 				</Card>
+			);
+		}
+		case "company": {
+			const logo = await inlineImage(spec.logoUrl);
+			return (
+				<EntityCard
+					eyebrow="Now hiring"
+					title={spec.name}
+					subtitle={spec.roles}
+					tile={<Tile src={logo} label={spec.name} />}
+					meta={["dcbuilder.dev/jobs"]}
+					avatar={avatar}
+					label="Jobs"
+				/>
 			);
 		}
 		case "job": {
