@@ -1,4 +1,5 @@
 const canonicalCompanyLogos: Record<string, string> = {
+	"inco ai": "/logos/inco-ai.png",
 	succinct: "/logos/succinct.png",
 };
 

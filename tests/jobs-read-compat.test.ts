@@ -102,6 +102,8 @@ describe("jobs read compatibility", () => {
 
     expect(jobs).toHaveLength(1);
     expect(jobs[0].company.name).toBe("Monad Foundation");
+    expect(jobs[0].company.website).toBe("https://monad.xyz");
+    expect(jobs[0].company.description).toContain("Monad Foundation");
     expect(jobs[0].link).toBe("https://example.com/monad");
     expect(jobs[0].featured).toBe(true);
     expect(jobs[0].tags).toEqual([]);
